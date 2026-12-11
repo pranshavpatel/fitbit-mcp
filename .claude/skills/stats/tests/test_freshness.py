@@ -186,8 +186,10 @@ def test_no_strength_data_shows_a_message_not_numbers(tmp_path):
 
 # ---------------------------------------------------------------- tag command
 
-def test_tag_writes_the_training_log(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
+@pytest.mark.parametrize("home_var", ["OOMPH_HOME", "FITBIT_MCP_HOME"])   # the pre-rename name still works
+def test_tag_writes_the_training_log(tmp_path, monkeypatch, capsys, home_var):
+    monkeypatch.delenv("OOMPH_HOME", raising=False)
+    monkeypatch.setenv(home_var, str(tmp_path))
     (tmp_path / "coaching").mkdir()
     (tmp_path / "coaching" / "stats.json").write_text(json.dumps({"split": fixture_db.CONFIG["split"]}))
     assert dashboard.main(["tag", "2026-10-05", "back"]) == 0

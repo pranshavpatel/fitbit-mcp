@@ -57,6 +57,8 @@ mkdir -p ~/.oomph && chmod 700 ~/.oomph
 cp config.example.json ~/.oomph/config.json
 ```
 
+Upgrading from `fitbit-mcp`? Skip this step: your existing `~/.fitbit-mcp` keeps being used in place (see [Upgrading](../README.md#upgrading-from-fitbit-mcp)).
+
 ### Google Health API — reuse a `ghealth` CLI setup (recommended)
 
 If you already use the `ghealth` CLI (as health-coach-app does), there's nothing to configure:
@@ -146,7 +148,7 @@ touching other entries; it contains no secrets):
 
 ```sh
 cd oomph            # your clone
-claude mcp add-json --scope project oomph '{"type":"stdio","command":"uv","args":["run","--quiet","--frozen","--directory","${CLAUDE_PROJECT_DIR:-.}","oomph-mcp"],"env":{"OOMPH_HOME":"${OOMPH_HOME:-~/.oomph}"}}'
+claude mcp add-json --scope project oomph '{"type":"stdio","command":"uv","args":["run","--quiet","--frozen","--directory","${CLAUDE_PROJECT_DIR:-.}","oomph-mcp"]}'
 ```
 
 The resulting `.mcp.json` entry (you can also paste this into `.mcp.json` by hand):
@@ -157,8 +159,7 @@ The resulting `.mcp.json` entry (you can also paste this into `.mcp.json` by han
     "oomph": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "--quiet", "--frozen", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "oomph-mcp"],
-      "env": {"OOMPH_HOME": "${OOMPH_HOME:-~/.oomph}"}
+      "args": ["run", "--quiet", "--frozen", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "oomph-mcp"]
     }
   }
 }
@@ -170,7 +171,7 @@ The resulting `.mcp.json` entry (you can also paste this into `.mcp.json` by han
 3. Leave `disconnect_account` requiring permission each time (don't add it to an allowlist).
 
 If Claude Code can't find `uv` (e.g. launched from an app without your shell PATH), replace `"uv"`
-with its absolute path from `which uv`. Without uv, point `command` at `.venv/bin/oomph` created
+with its absolute path from `which uv`. Without uv, point `command` at `.venv/bin/oomph-mcp` created
 by any Python ≥3.10 (`python3.12 -m venv .venv && .venv/bin/pip install -e .`).
 
 ## 5. Use it

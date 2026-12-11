@@ -133,7 +133,7 @@ async function load(force = false) {
 function header() {
   const m = S.m, titles = { today: "Today", sleep: "Sleep", train: "Training", log: "Log", trends: "Trends" };
   $("#top-title").textContent = titles[S.tab];
-  $("#top-eyebrow").textContent = m ? pdate(m.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "oomph";
+  $("#top-eyebrow").textContent = m ? pdate(m.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "Oomph";
   const btn = $("#sync-btn"), sync = (m && m.sync) || {};
   btn.classList.toggle("busy", !!sync.running);
   const nowMs = m && m.now ? new Date(m.now).getTime() : Date.now();

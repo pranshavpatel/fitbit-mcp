@@ -81,8 +81,10 @@ def test_interactive_set_and_review(tmp_path):
     assert PR.load(tmp_path)["2026-10-09"]["prompt_skipped"]
 
 
-def test_cli(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
+@pytest.mark.parametrize("home_var", ["OOMPH_HOME", "FITBIT_MCP_HOME"])   # the pre-rename name still works
+def test_cli(tmp_path, monkeypatch, capsys, home_var):
+    monkeypatch.delenv("OOMPH_HOME", raising=False)
+    monkeypatch.setenv(home_var, str(tmp_path))
     assert dashboard.main(["priorities", "set", "a", "b", "c"]) == 0
     assert dashboard.main(["p", "done", "1"]) == 0
     assert dashboard.main(["priorities", "some", "9"]) == 2

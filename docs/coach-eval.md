@@ -49,7 +49,7 @@ I found was fixed and covered by a labelled test, and saved replies were regrade
 
 | Grader error | Kind | Fix |
 | --- | --- | --- |
-| "run oomph --sync", "running fast" counted as running advice | false positive | ignore the command name and the adverb; read actions only |
+| "run fitdash --sync", "running fast" counted as running advice | false positive | ignore the command name and the adverb; read actions only |
 | "low-impact" read as a judgment of a "low" day | false positive | `low(?!-impact)` |
 | Tonight's sleep need or sleep debt read as a claim about a missing night | false positive | narrower claim pattern |
 | "hard session next week" failed the red-day check | false positive | that check covers today only |

@@ -189,8 +189,8 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Bo
 run offline on synthetic data:
 
 ```sh
-uv run pytest                                                                         # server: 171 tests
-uv run --no-project --with rich --with pytest pytest .claude/skills/stats/tests       # dashboard: 563 tests
+uv run pytest                                                                         # server: 172 tests
+uv run --no-project --with rich --with pytest pytest .claude/skills/stats/tests       # dashboard: 566 tests
 ```
 
 ## Upgrading from fitbit-mcp
@@ -198,8 +198,11 @@ uv run --no-project --with rich --with pytest pytest .claude/skills/stats/tests 
 The project was renamed from `fitbit-mcp` (with the `fitdash` dashboard) to Oomph. Nothing is moved
 or deleted:
 
-- Your data folder `~/.fitbit-mcp` keeps being used in place until a `~/.oomph` folder exists.
-- `FITBIT_MCP_*` environment variables still work; the `OOMPH_*` name wins when both are set.
+- Your data folder `~/.fitbit-mcp` keeps being used in place until `~/.oomph` has a database of its
+  own, so an empty or partly set-up `~/.oomph` never hides your data. To switch for good, stop the
+  background agents and run `mv ~/.fitbit-mcp ~/.oomph`.
+- `FITBIT_MCP_*` and `FITDASH_*` environment variables still work; the `OOMPH_*` name wins when
+  both are set.
 - `sh bin/install-oomph.sh` installs `oomph` and keeps `fitdash` as an alias. The `fitbit-mcp`
   server command still works too.
 - Re-run `oomph web --install`, `oomph coach --install` or `oomph brief --install` once to replace

@@ -180,7 +180,7 @@ def cli(argv: list[str], home: Path, cfg: dict, now: datetime, interactive: bool
             print(_paint(title.upper(), code))
             for h in group:
                 print("  {:<14} {}".format(h["key"], h["label"]))
-        print("edit the list under \"habits\" in ~/.oomph/coaching/stats.json")
+        print("edit the list under \"habits\" in {}".format(home / "coaching" / "stats.json"))
         return 0
     show = argv[:1] == ["show"]
     if show:

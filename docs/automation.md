@@ -2,7 +2,8 @@
 
 Optional background jobs. On macOS each is a per-user `launchd` agent in
 `~/Library/LaunchAgents/com.oomph.*.plist`, installed and removed with one command, with logs in
-`~/.oomph/*.log`. On Linux, run the same commands from cron or a systemd timer.
+`~/.oomph/*.log` (in `~/.fitbit-mcp` on a setup from before the rename: see
+[Upgrading](../README.md#upgrading-from-fitbit-mcp)). On Linux, run the same commands from cron or a systemd timer.
 
 ## Coach notes
 

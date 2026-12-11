@@ -25,7 +25,8 @@ servers: it receives a detailed summary (today, the last 7 days, training, body,
 earlier notes and your coaching profile) and returns text, nothing else. The user has said they're
 happy to share their health data, so the summary is as complete as is useful. If the
 CLI isn't available or fails, the Today box shows a rule-based note instead (marked "auto").
-Notes are stored in ~/.oomph/coaching/notes.json.
+Notes are stored in coaching/notes.json in your data folder (~/.oomph, or ~/.fitbit-mcp on a setup from
+before the rename).
 """
 from __future__ import annotations
 
@@ -1081,7 +1082,6 @@ def install(home: Path, oomph: list[str], path_env: str, every_min: int = 30) ->
     p = plist_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     domain = "gui/{}".format(os.getuid())
-    paths.retire_legacy_agent(LABEL)
     subprocess.run(["launchctl", "bootout", domain + "/" + LABEL], capture_output=True)
     with open(p, "wb") as f:
         plistlib.dump(plist, f)
@@ -1089,6 +1089,7 @@ def install(home: Path, oomph: list[str], path_env: str, every_min: int = 30) ->
     if r.returncode != 0:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
+    paths.retire_legacy_agent(LABEL)      # only once the new agent is running, so a failure keeps the old one
     print("coach checks every {} min for a due note (morning / after workouts / evening); log {}".format(every_min, log))
     if not claude_bin():
         print("  note: the `claude` CLI wasn't found, so notes will be rule-based until it is", file=sys.stderr)

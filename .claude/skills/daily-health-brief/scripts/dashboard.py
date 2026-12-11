@@ -23,7 +23,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HOME = Path(os.environ.get("OOMPH_HOME") or os.environ.get("FITBIT_MCP_HOME") or
-            ("~/.fitbit-mcp" if Path("~/.fitbit-mcp").expanduser().is_dir() and not Path("~/.oomph").expanduser().exists()
+            ("~/.fitbit-mcp" if Path("~/.fitbit-mcp").expanduser().is_dir() and not Path("~/.oomph/fitbit.sqlite3").expanduser().exists()
              else "~/.oomph")).expanduser()
 WIDTH = 74
 BASELINE_DAYS = 28

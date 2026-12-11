@@ -75,7 +75,8 @@ sys.path.insert(0,sys.argv[1])
 from evals.mcp.server import isolate
 root=Path(sys.argv[2]);isolate(root,"2026-10-07")
 checks=[lambda: socket.create_connection(("example.com",443)),lambda: os.system("echo unsafe"),
-        lambda: (Path.home()/".oomph/credentials/google.json").read_text()]
+        lambda: (Path.home()/".oomph/credentials/google.json").read_text(),
+        lambda: (Path.home()/".fitbit-mcp/credentials/google.json").read_text()]
 for check in checks:
     try: check()
     except PermissionError: continue

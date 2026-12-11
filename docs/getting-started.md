@@ -52,6 +52,8 @@ mkdir -p ~/.oomph/coaching && chmod 700 ~/.oomph
 cp config.example.json ~/.oomph/config.json
 ```
 
+Upgrading from `fitbit-mcp`? Skip this step: your existing `~/.fitbit-mcp` keeps being used in place (see [Upgrading](../README.md#upgrading-from-fitbit-mcp)).
+
 ## 4. Connect and import
 
 1. Run `claude` in the repo folder and approve the **oomph** project MCP server. `/mcp` should

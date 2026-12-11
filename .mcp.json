@@ -10,10 +10,7 @@
         "--directory",
         "${CLAUDE_PROJECT_DIR:-.}",
         "oomph-mcp"
-      ],
-      "env": {
-        "OOMPH_HOME": "${OOMPH_HOME:-~/.oomph}"
-      }
+      ]
     }
   }
 }

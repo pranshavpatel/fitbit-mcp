@@ -11,6 +11,7 @@ client_secret*.json
 .credentials/
 credentials/
 .oomph/
+.fitbit-mcp/
 exports/
 raw/
 takeout/

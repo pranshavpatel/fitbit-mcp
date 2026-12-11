@@ -146,7 +146,6 @@ def install(at: str, home: Path) -> int:
     p = plist_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     domain = "gui/{}".format(os.getuid())
-    paths.retire_legacy_agent(LABEL)
     subprocess.run(["launchctl", "bootout", domain + "/" + LABEL], capture_output=True)
     with open(p, "wb") as f:
         plistlib.dump(plist, f)
@@ -154,6 +153,7 @@ def install(at: str, home: Path) -> int:
     if r.returncode != 0:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
+    paths.retire_legacy_agent(LABEL)      # only once the new agent is running, so a failure keeps the old one
     print("morning brief scheduled daily at {:02d}:{:02d} ({})".format(hh, mm, p))
     print("  log: {} · remove with: oomph brief --uninstall".format(log))
     return 0
@@ -174,6 +174,9 @@ def uninstall() -> int:
 def status() -> int:
     p = plist_path()
     if not p.exists():
+        if p.with_name("com.fitdash.brief.plist").exists():
+            print("scheduled by the pre-rename agent com.fitdash.brief (oomph brief --install replaces it)")
+            return 0
         print("not scheduled (oomph brief --install to set it up)")
         return 0
     with open(p, "rb") as f:

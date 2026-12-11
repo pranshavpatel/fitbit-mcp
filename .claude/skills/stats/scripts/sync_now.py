@@ -20,7 +20,8 @@ import time
 
 # Don't let this short-lived process pick up interrupted imports left by a stopped server: a quick
 # refresh must never turn into a long background import.
-os.environ.setdefault("OOMPH_AUTO_RESUME", "0")
+if not (os.environ.get("OOMPH_AUTO_RESUME") or os.environ.get("FITBIT_MCP_AUTO_RESUME")):
+    os.environ["OOMPH_AUTO_RESUME"] = "0"
 
 from oomph import server  # noqa: E402
 

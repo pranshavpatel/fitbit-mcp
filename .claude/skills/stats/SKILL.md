@@ -1,6 +1,6 @@
 ---
 name: stats
-description: Full terminal dashboard of the user's Fitbit / Google Health data (Oomph MCP), styled like WHOOP / Garmin. Shows Recovery %, Strain 0–21 and Sleep Performance rings, a sleep hypnogram, bed/wake timing, HRV and resting-HR trends, HR zones, steps and activity, workouts with per-session strain, acute:chronic load, impact spikes, body weight and lean-bulk pace, nutrition, the sleep experiment tracker, a lift log (sets per muscle vs 10–20/week, per-lift 1RM progress), journal & habit tracking, "what drives your recovery" correlations and a scheduled morning notification. Use it whenever the user asks for their stats, dashboard, Oomph, "show me everything", recovery or strain scores, a weekly or monthly review, or a chart of any Fitbit metric in the terminal, logging sets ("I did bench 3x8 at 60"), training volume, habits or a journal entry ("had a beer", "knee hurts"), what affects their recovery, or a morning brief, even if they don't say "stats". For a short plan for the day with coaching, use daily-health-brief instead.
+description: Full terminal dashboard of the user's Fitbit / Google Health data (Oomph MCP), styled like WHOOP / Garmin. Shows Recovery %, Strain 0–21 and Sleep Performance rings, a sleep hypnogram, bed/wake timing, HRV and resting-HR trends, HR zones, steps and activity, workouts with per-session strain, acute:chronic load, impact spikes, body weight and lean-bulk pace, nutrition, the sleep experiment tracker, a lift log (sets per muscle vs 10–20/week, per-lift 1RM progress), journal & habit tracking, "what drives your recovery" correlations and a scheduled morning notification. Use it whenever the user asks for their stats, dashboard, Oomph (formerly fitdash), "show me everything", recovery or strain scores, a weekly or monthly review, or a chart of any Fitbit metric in the terminal, logging sets ("I did bench 3x8 at 60"), training volume, habits or a journal entry ("had a beer", "knee hurts"), what affects their recovery, or a morning brief, even if they don't say "stats". For a short plan for the day with coaching, use daily-health-brief instead.
 ---
 
 # stats: the Oomph dashboard
@@ -86,7 +86,7 @@ uv run --quiet --script <skill>/scripts/dashboard.py --no-color --width 80 [flag
 
 ## 3. Coach in three lines at most
 
-Base it on the verdict and the ✓ / ! / ✕ lines, plus `~/.oomph/coaching/profile.md` if it
+Base it on the verdict and the ✓ / ! / ✕ lines, plus `coaching/profile.md` in your data folder (`~/.oomph`, or `~/.fitbit-mcp` on a setup from before the rename: use the one that has `fitbit.sqlite3`) if it
 exists: goals, the split, bedtime goal and knee notes. Each line should be one concrete action
 for today or tonight, with no filler. If an impact spike is flagged, mention the knee before
 suggesting any running or jumping. This isn't medical advice: for something persistent or

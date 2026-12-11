@@ -1,7 +1,8 @@
 # Oomph reference
 
 `oomph` draws your data from `~/.oomph/fitbit.sqlite3` (opened read-only) as a terminal
-dashboard. In an interactive terminal it first syncs through the MCP server's own code if the last
+dashboard. A setup from before the rename keeps using `~/.fitbit-mcp` until `~/.oomph` has a
+database of its own. In an interactive terminal it first syncs through the MCP server's own code if the last
 sync is over 30 minutes old (`OOMPH_SYNC_MAX_AGE`).
 
 Install it with `sh bin/install-oomph.sh`, or run it directly:
@@ -143,10 +144,13 @@ All `--install` commands have `--uninstall`, and `brief` and `web` also have `--
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `OOMPH_HOME` | `~/.oomph` | Data home |
+| `OOMPH_HOME` | `~/.oomph` (an existing `~/.fitbit-mcp` until `~/.oomph` has a database) | Data home |
 | `OOMPH_TZ` | your computer's zone | Display timezone (or `"timezone"` in stats.json) |
 | `OOMPH_SYNC_MAX_AGE` | `30` | Minutes before an interactive run syncs |
 | `NO_COLOR` | unset | Plain output |
+
+The names from before the rename (`FITBIT_MCP_*`, `FITDASH_*`) still work; the `OOMPH_*` name wins
+when both are set.
 
 `oomph insights` and `oomph insights --workout` both use Claude Haiku, chosen by their evals in
 [coach-eval.md](coach-eval.md). To use another model, set `"insights_model"` or `"workout_model"` in

@@ -48,7 +48,7 @@ light terminal.
 
 ## 3. Coach
 
-Read `~/.oomph/coaching/profile.md` if it exists. It holds the user's goals, preferences and
+Read `coaching/profile.md` in your data folder (`~/.oomph`, or `~/.fitbit-mcp` on a setup from before the rename: use the one that has `fitbit.sqlite3`) if it exists. It holds the user's goals, preferences and
 constraints, such as training split, bedtime goal and injury notes. The user's own words in this
 conversation override it. The profile records **intentions**, not completed workouts, so never
 treat a planned split day as done.
@@ -104,5 +104,5 @@ motivational filler. 120–250 words is usually enough.
 ### Keeping the profile current
 
 If the user states a new goal, schedule, bedtime or injury update, offer to update
-`~/.oomph/coaching/profile.md`. Edit only after they agree, and keep it to their own words
+`coaching/profile.md` in that same data folder (never create `~/.oomph` just for it). Edit only after they agree, and keep it to their own words
 and the date. That file is local; never copy it or any health data into the repo.

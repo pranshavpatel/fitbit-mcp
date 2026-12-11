@@ -90,7 +90,7 @@ test is authorized or necessary to execute this plan.
 3. Create a synthetic `OOMPH_HOME`, fixed timezone and clock, and an
    isolated credential environment for each trial. Remove inherited provider
    credentials and disable discovery of the user's ghealth setup. Never use
-   `~/.oomph`, real exports, real account tokens or a logged-in browser.
+   `~/.oomph` (or the pre-rename `~/.fitbit-mcp`), real exports, real account tokens or a logged-in browser.
 4. Inject deterministic fake provider HTTP and OAuth/browser behavior using
    the application's existing dependency-injection seam. The thin test server
    entry point calls `build_app` / `create_server` / `serve_stdio`; it must not

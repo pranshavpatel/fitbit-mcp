@@ -5,8 +5,8 @@
               │  read-only (GET + read-only roll-up queries, .readonly scopes)
               ▼
  ┌──────────────────────────┐     MCP (stdio)     ┌──────────────┐
- │ oomph MCP server  │◀───────────────────▶│ Claude Code  │  "import my history",
- │ src/oomph/          │                     │  + skills    │  "show me my stats"
+ │ Oomph MCP server         │◀───────────────────▶│ Claude Code  │  "import my history",
+ │ src/oomph/               │                     │  + skills    │  "show me my stats"
  └────────────┬─────────────┘                     └──────┬───────┘
               │ writes                                   │ runs
               ▼                                          ▼

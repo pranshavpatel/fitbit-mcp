@@ -289,7 +289,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if self.headers.get("X-Oomph") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
+        # X-Fitdash: pages opened before the rename still send the old header until they reload
+        if "1" not in (self.headers.get("X-Oomph"), self.headers.get("X-Fitdash")) or not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._error(403, "missing X-Oomph header or JSON content type")
         try:
             n = int(self.headers.get("Content-Length") or 0)

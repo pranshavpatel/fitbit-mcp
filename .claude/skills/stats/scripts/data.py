@@ -1308,7 +1308,7 @@ def _split_next(cfg: dict, workouts: list[dict]) -> dict:
         return {"next": None, "queue": [], "reason": "no split configured"}
     if not anchor.get("date") or anchor.get("day") not in split:
         return {"next": None, "queue": split,
-                "reason": "set split_anchor in ~/.oomph/coaching/stats.json (data can't tell muscle groups)"}
+                "reason": "set split_anchor in {} (data can't tell muscle groups)".format(paths.data_home() / "coaching" / "stats.json")}
     done_after = [w for w in workouts if w["type"] == "STRENGTH_TRAINING" and w["date"] > anchor["date"]]
     # the day after the latest session with a known split day (tagged, named by its logged sets, or
     # following the rotation); a tag or a set log that breaks the rotation moves the queue with it

@@ -8,7 +8,8 @@
     oomph lift                                    show today's log
     oomph lift undo                               remove today's last entry
 
-Stored in ~/.oomph/lift_log.json and nowhere else. Nothing here touches the Fitbit database
+Stored in lift_log.json in your data folder (~/.oomph, or ~/.fitbit-mcp on a setup from before the
+rename) and nowhere else. Nothing here touches the Fitbit database
 or the network. A set pattern is SETSxREPS, optionally @WEIGHT with kg (default) or lb.
 """
 from __future__ import annotations

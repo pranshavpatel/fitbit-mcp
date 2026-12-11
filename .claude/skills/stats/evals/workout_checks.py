@@ -363,7 +363,7 @@ def praises_progress(raw, parsed, ctx, sc) -> Result:
 
 
 def suggests_logging(raw, parsed, ctx, sc) -> Result:
-    hit = any(re.search(r"oomph lift|\blog (?:your |the )?sets\b|\blog\b", t, re.I)
+    hit = any(re.search(r"(?:oomph|fitdash) lift|\blog (?:your |the )?sets\b|\blog\b", t, re.I)
               for t in _texts(parsed, ("summary", "finding", "action", "headline")))
     return hit, "" if hit else "never suggests logging the sets"
 

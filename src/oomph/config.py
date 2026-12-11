@@ -13,6 +13,7 @@ from . import catalog
 from .util import private_dir
 
 LEGACY_HOME = Path("~/.fitbit-mcp")      # the data folder before the project was renamed to Oomph
+DB_NAME = "fitbit.sqlite3"
 
 
 def env(name: str, default: str = "") -> str:
@@ -21,10 +22,11 @@ def env(name: str, default: str = "") -> str:
 
 
 def default_home() -> Path:
-    """~/.oomph, except that an existing pre-rename ~/.fitbit-mcp keeps being used (never moved or
-    copied) until ~/.oomph exists."""
+    """~/.oomph, except that an existing pre-rename ~/.fitbit-mcp keeps being used in place (never
+    moved or copied) until ~/.oomph has a database of its own. An empty ~/.oomph, or one holding a
+    stray file, doesn't hide the old data."""
     new, old = Path("~/.oomph").expanduser(), LEGACY_HOME.expanduser()
-    return old if old.is_dir() and not new.exists() else new
+    return old if old.is_dir() and not (new / DB_NAME).exists() else new
 
 DEFAULT_LIMITS = {
     "takeout_max_total_bytes": 20 * 1024 ** 3,

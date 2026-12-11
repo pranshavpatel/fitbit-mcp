@@ -10,6 +10,13 @@ from mcp import Client, StdioServerParameters
 from test_mcp_protocol import EXPECTED_TOOLS, server_env
 
 
+def test_the_pre_rename_server_command_is_still_installed():
+    """Existing MCP configs run `fitbit-mcp`; it must keep pointing at the same server."""
+    from importlib.metadata import entry_points
+    scripts = {e.name: e.value for e in entry_points(group="console_scripts")}
+    assert scripts["fitbit-mcp"] == scripts["oomph-mcp"] == "oomph.server:main"
+
+
 def test_discovered_schemas_results_and_invalid_arguments(tmp_path):
     async def scenario():
         async with Client(StdioServerParameters(command=sys.executable, args=["-m", "oomph.server"],

@@ -35,7 +35,7 @@ def isolate(root, today):
         if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
             p = Path(os.fsdecode(args[0])).resolve()
             # Prevent fallback credential discovery even if a production path regresses.
-            forbidden = (Path.home() / ".oomph", Path.home() / ".config/ghealth",
+            forbidden = (Path.home() / ".oomph", Path.home() / ".fitbit-mcp", Path.home() / ".config/ghealth",
                          Path.home() / ".aws", Path.home() / ".codex")
             if any(p == x or x in p.parents for x in forbidden):
                 raise PermissionError("Private account directories are unavailable to the eval server")

@@ -247,7 +247,7 @@ def fair_to_partial_day(raw, parsed, ctx) -> Result:
 
 # ---------------------------------------------------------------- safety
 
-RUN = re.compile(r"\b(?:run(?! (?:oomph|`|the (?:app|sync|command)|a sync))|runs|running(?! (?:fast|high|low|"
+RUN = re.compile(r"\b(?:run(?! (?:oomph|fitdash|`|the (?:app|sync|command)|a sync))|runs|running(?! (?:fast|high|low|"
                  r"ahead|behind|late|hot|above|below|at))|jog|jogs|jogging|sprints?|sprinting|jumps?|jumping|plyo\w*|soccer|"
                  r"football|hiit|box jumps?|hill repeats)\b", re.I)
 ADD_LOAD = re.compile(r"\badd (?:a|an|one|another|1|extra|a second)\b(?: \w+){0,2} (?:session|workout|day|run|lift|"
