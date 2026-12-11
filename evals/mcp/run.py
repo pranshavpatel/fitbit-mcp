@@ -47,7 +47,7 @@ def lines(path):
 
 
 def trial_root():
-    root = Path(tempfile.mkdtemp(prefix="fitbit-mcp-eval-", dir="/private/tmp" if sys.platform == "darwin" else None))
+    root = Path(tempfile.mkdtemp(prefix="oomph-eval-", dir="/private/tmp" if sys.platform == "darwin" else None))
     root.chmod(0o700)
     (root / "eval-marker").touch()
     save(root / "control.json", {"user_turn": 1, "approved": False})

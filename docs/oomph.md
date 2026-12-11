@@ -1,22 +1,23 @@
-# fitdash reference
+# Oomph reference
 
-`fitdash` draws your data from `~/.fitbit-mcp/fitbit.sqlite3` (opened read-only) as a terminal
-dashboard. In an interactive terminal it first syncs through the MCP server's own code if the last
-sync is over 30 minutes old (`FITDASH_SYNC_MAX_AGE`).
+`oomph` draws your data from `~/.oomph/fitbit.sqlite3` (opened read-only) as a terminal
+dashboard. A setup from before the rename keeps using `~/.fitbit-mcp` until `~/.oomph` has a
+database of its own. In an interactive terminal it first syncs through the MCP server's own code if the last
+sync is over 30 minutes old (`OOMPH_SYNC_MAX_AGE`).
 
-Install it with `sh bin/install-fitdash.sh`, or run it directly:
+Install it with `sh bin/install-oomph.sh`, or run it directly:
 `uv run --script .claude/skills/stats/scripts/dashboard.py`.
 
 ## The dashboard
 
 ```sh
-fitdash                         # Today box, then every area in its own box
-fitdash --width 120 --no-color  # fixed width, plain text (for pasting)
-fitdash --date 2026-10-01       # a past day
-fitdash --days 42               # longer trend charts (14–90)
-fitdash --period week|month     # averages vs the previous week / month
-fitdash --json                  # the computed model: every number the boxes show
-fitdash --sync / --no-sync      # always / never sync first
+oomph                         # Today box, then every area in its own box
+oomph --width 120 --no-color  # fixed width, plain text (for pasting)
+oomph --date 2026-10-01       # a past day
+oomph --days 42               # longer trend charts (14–90)
+oomph --period week|month     # averages vs the previous week / month
+oomph --json                  # the computed model: every number the boxes show
+oomph --sync / --no-sync      # always / never sync first
 ```
 
 From 140 columns, the boxes sit in two columns: recovery on the left, training on the right.
@@ -63,12 +64,12 @@ extra boxes you don't get in the full dashboard:
 ### Lifts
 
 ```sh
-fitdash lift bench 3x8@60 row 4x10@50              # today
-fitdash lift yesterday squat 5x5@100 rdl 3x8@80     # or a YYYY-MM-DD date
-fitdash lift incline db press 1x12@40lb 2x10@45lb   # one group per weight; lb is converted
-fitdash lift pullups 3x8 dips 3x12                  # no @ = bodyweight
-fitdash lift                                        # show today's log
-fitdash lift undo                                   # remove today's last entry
+oomph lift bench 3x8@60 row 4x10@50              # today
+oomph lift yesterday squat 5x5@100 rdl 3x8@80     # or a YYYY-MM-DD date
+oomph lift incline db press 1x12@40lb 2x10@45lb   # one group per weight; lb is converted
+oomph lift pullups 3x8 dips 3x12                  # no @ = bodyweight
+oomph lift                                        # show today's log
+oomph lift undo                                   # remove today's last entry
 ```
 
 Exercise names are matched loosely: aliases (`ohp`, `rdl`, `pulldown`), plurals, and equipment
@@ -77,10 +78,10 @@ prefixes (`cable`, `machine`, `db`). Each exercise maps to primary and secondary
 
 ### Split tags
 
-If you don't log sets, tell fitdash what a Fitbit strength session trained:
+If you don't log sets, tell Oomph what a Fitbit strength session trained:
 
 ```sh
-fitdash tag yesterday pull
+oomph tag yesterday pull
 ```
 
 Untagged lifts after `split_anchor` follow your split rotation and are marked "assumed".
@@ -88,11 +89,11 @@ Untagged lifts after `split_anchor` follow your split rotation and are marked "a
 ### Journal & habits
 
 ```sh
-fitdash journal                                   # asks each habit (y / n / Enter to skip), then a note
-fitdash journal +mobility -junk-food note "hot room, slept badly"
-fitdash journal yesterday -alcohol                # before noon the default day is already yesterday
-fitdash journal show
-fitdash journal habits                            # the list and keys
+oomph journal                                   # asks each habit (y / n / Enter to skip), then a note
+oomph journal +mobility -junk-food note "hot room, slept badly"
+oomph journal yesterday -alcohol                # before noon the default day is already yesterday
+oomph journal show
+oomph journal habits                            # the list and keys
 ```
 
 `+` = did it, `-` = didn't, and the start of a key is enough. Define habits in `stats.json`
@@ -101,9 +102,9 @@ fitdash journal habits                            # the list and keys
 ### Food
 
 ```sh
-fitdash food add "southwest veggie wrap" 500 p=20 c=69 f=17 meal=lunch at=12:30
-fitdash food                         # today's entries and totals
-fitdash food undo                    # remove the last one
+oomph food add "southwest veggie wrap" 500 p=20 c=69 f=17 meal=lunch at=12:30
+oomph food                         # today's entries and totals
+oomph food undo                    # remove the last one
 ```
 
 kcal comes first, then grams of protein (p), carbs (c) and fat (f), usually estimates. Body & nutrition shows
@@ -113,28 +114,28 @@ kcal comes first, then grams of protein (p), carbs (c) and fat (f), usually esti
 ### Priorities
 
 ```sh
-fitdash priorities                                 # set (morning) or review (evening)
-fitdash priorities set "…" "…" "…"                 # today's top 3
-fitdash priorities done 1 | some 2 | missed 3      # how each one went
+oomph priorities                                 # set (morning) or review (evening)
+oomph priorities set "…" "…" "…"                 # today's top 3
+oomph priorities done 1 | some 2 | missed 3      # how each one went
 ```
 
-`fitdash` asks for them on its own in the morning and evening. See
+`oomph` asks for them on its own in the morning and evening. See
 [automation.md](automation.md#daily-priorities).
 
 ## Automation
 
 | Command | What it does |
 | --- | --- |
-| `fitdash insights` | Claude reads every stat and returns actionable insights in two boxes: **Today** and **Past 7 days**, each a finding with its numbers plus one action (`--last` reprints, `--dry-run` shows what is sent, `--json`). Falls back to rule-based insights without the `claude` CLI. Measured in [coach-eval.md](coach-eval.md) |
-| `fitdash insights --workout` | A detailed review of your most recent workout: every exercise against the last time you did it and your best (estimated 1RM, PRs, where reps dropped off), a weight × reps target for next time, and tips on weekly volume, freshness and recovery. Upbeat when the session went well, constructive when it didn't. Uses your logged sets plus the Fitbit session's HR and strain. `--last` reprints, `--dry-run` shows what is sent. Rule-based without the `claude` CLI |
-| `fitdash coach run` | Writes a Claude coach note if one is due (`--kind`, `--force`, `--dry-run`) |
-| `fitdash coach set <kind> "text"` / `show` | Save your own note / list today's |
-| `fitdash coach --install` | Check every 30 min for a due note (launchd) |
-| `fitdash brief [--print]` | Sync, then a macOS notification with today's call |
-| `fitdash brief --install [HH:MM]` | Run the brief every morning |
-| `fitdash app [--port 8787]` | Serve the phone app on 127.0.0.1 (view everything, log habits and lifts) |
-| `fitdash web --install` | Run the phone app in the background and keep the terminal-style page (`/terminal`) fresh |
-| `fitdash --html [PATH]` | Write the terminal-style dashboard as one HTML page |
+| `oomph insights` | Claude reads every stat and returns actionable insights in two boxes: **Today** and **Past 7 days**, each a finding with its numbers plus one action (`--last` reprints, `--dry-run` shows what is sent, `--json`). Falls back to rule-based insights without the `claude` CLI. Measured in [coach-eval.md](coach-eval.md) |
+| `oomph insights --workout` | A detailed review of your most recent workout: every exercise against the last time you did it and your best (estimated 1RM, PRs, where reps dropped off), a weight × reps target for next time, and tips on weekly volume, freshness and recovery. Upbeat when the session went well, constructive when it didn't. Uses your logged sets plus the Fitbit session's HR and strain. `--last` reprints, `--dry-run` shows what is sent. Rule-based without the `claude` CLI |
+| `oomph coach run` | Writes a Claude coach note if one is due (`--kind`, `--force`, `--dry-run`) |
+| `oomph coach set <kind> "text"` / `show` | Save your own note / list today's |
+| `oomph coach --install` | Check every 30 min for a due note (launchd) |
+| `oomph brief [--print]` | Sync, then a macOS notification with today's call |
+| `oomph brief --install [HH:MM]` | Run the brief every morning |
+| `oomph app [--port 8787]` | Serve the phone app on 127.0.0.1 (view everything, log habits and lifts) |
+| `oomph web --install` | Run the phone app in the background and keep the terminal-style page (`/terminal`) fresh |
+| `oomph --html [PATH]` | Write the terminal-style dashboard as one HTML page |
 
 All `--install` commands have `--uninstall`, and `brief` and `web` also have `--status`. Details:
 [automation.md](automation.md).
@@ -143,12 +144,15 @@ All `--install` commands have `--uninstall`, and `brief` and `web` also have `--
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `FITBIT_MCP_HOME` | `~/.fitbit-mcp` | Data home |
-| `FITDASH_TZ` | your computer's zone | Display timezone (or `"timezone"` in stats.json) |
-| `FITDASH_SYNC_MAX_AGE` | `30` | Minutes before an interactive run syncs |
+| `OOMPH_HOME` | `~/.oomph` (an existing `~/.fitbit-mcp` until `~/.oomph` has a database) | Data home |
+| `OOMPH_TZ` | your computer's zone | Display timezone (or `"timezone"` in stats.json) |
+| `OOMPH_SYNC_MAX_AGE` | `30` | Minutes before an interactive run syncs |
 | `NO_COLOR` | unset | Plain output |
 
-`fitdash insights` and `fitdash insights --workout` both use Claude Haiku, chosen by their evals in
+The names from before the rename (`FITBIT_MCP_*`, `FITDASH_*`) still work; the `OOMPH_*` name wins
+when both are set.
+
+`oomph insights` and `oomph insights --workout` both use Claude Haiku, chosen by their evals in
 [coach-eval.md](coach-eval.md). To use another model, set `"insights_model"` or `"workout_model"` in
 `stats.json` (`"sonnet"`, `"opus"`, or `"default"` for the Claude CLI's default). The coach notes
 aren't covered by an eval yet, so they use the Claude CLI's default model.

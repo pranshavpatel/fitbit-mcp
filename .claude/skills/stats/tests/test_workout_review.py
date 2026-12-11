@@ -1,4 +1,4 @@
-"""fitdash insights --workout: the most recent workout, reviewed exercise by exercise."""
+"""oomph insights --workout: the most recent workout, reviewed exercise by exercise."""
 import json
 
 import pytest
@@ -71,13 +71,13 @@ def test_fallback_names_prs_and_next_targets(tmp_path, monkeypatch):
     only_fitbit = dict(ctx, session=None, no_sets_logged=True,
                        fitbit_sessions=[{"what": "Run", "minutes": 30, "strain": 9.1, "avg_hr": 150}])
     got = CO.fallback_workout(only_fitbit, [])
-    assert got["exercises"] == [] and "fitdash lift" in got["tips"][0]["action"]
+    assert got["exercises"] == [] and "oomph lift" in got["tips"][0]["action"]
 
 
 @pytest.mark.parametrize("width", WIDTHS)
 def test_workout_command_renders_claude_and_fallback(tmp_path, monkeypatch, capsys, width):
     _log(tmp_path, {"2026-10-03": PUSH_1, "2026-10-07": PUSH_2})
-    _model(tmp_path, monkeypatch)                                 # fixture DB + config under FITBIT_MCP_HOME
+    _model(tmp_path, monkeypatch)                                 # fixture DB + config under OOMPH_HOME
     monkeypatch.setattr(CO, "ask", lambda *a, **k: None)
     args = ["insights", "--workout", "--no-sync", "--no-color", "--width", str(width)]
     assert dashboard.main(args) == 0

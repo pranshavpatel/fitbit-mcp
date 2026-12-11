@@ -7,7 +7,7 @@
 
     uv run --script docs/demo/make_app_demos.py      # first run: uv run --with playwright==1.49.1 playwright install webkit
 
-Uses the same throwaway data home as make_demos.py (never your ~/.fitbit-mcp) and the real app server.
+Uses the same throwaway data home as make_demos.py (never your ~/.oomph) and the real app server.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import make_demos as MD  # noqa: E402  (sets FITBIT_MCP_HOME to a temp dir and builds sys.path)
+import make_demos as MD  # noqa: E402  (sets OOMPH_HOME to a temp dir and builds sys.path)
 
 import appserver as A  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402

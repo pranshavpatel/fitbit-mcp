@@ -5,12 +5,12 @@
               │  read-only (GET + read-only roll-up queries, .readonly scopes)
               ▼
  ┌──────────────────────────┐     MCP (stdio)     ┌──────────────┐
- │ fitbit-local MCP server  │◀───────────────────▶│ Claude Code  │  "import my history",
- │ src/fitbit_mcp/          │                     │  + skills    │  "show me my stats"
+ │ Oomph MCP server         │◀───────────────────▶│ Claude Code  │  "import my history",
+ │ src/oomph/               │                     │  + skills    │  "show me my stats"
  └────────────┬─────────────┘                     └──────┬───────┘
               │ writes                                   │ runs
               ▼                                          ▼
-     ~/.fitbit-mcp/fitbit.sqlite3  ──── read-only ───▶  fitdash (.claude/skills/stats/scripts)
+     ~/.oomph/fitbit.sqlite3  ──── read-only ───▶  oomph (.claude/skills/stats/scripts)
      + your logs (lifts, journal, notes)                 │
                                                          ├─ terminal dashboard
                                                          ├─ phone app (appserver.py + app/)
@@ -18,12 +18,12 @@
                                                          └─ coach notes ◀── claude -p (no tools)
 ```
 
-## The MCP server: `src/fitbit_mcp/`
+## The MCP server: `src/oomph/`
 
 | Module | Role |
 | --- | --- |
 | `server.py` | MCP tools (13) and the app wiring; stdout is the MCP wire, so it never prints |
-| `oauth.py`, `config.py` | PKCE loopback OAuth, token storage, settings from `~/.fitbit-mcp/config.json` |
+| `oauth.py`, `config.py` | PKCE loopback OAuth, token storage, settings from `~/.oomph/config.json` |
 | `client.py` | HTTP client: GET-only, retries, rate limits, pagination guards |
 | `google_registry.py`, `catalog.py` | The data types, their filters, chunk sizes and permissions |
 | `importer.py`, `jobs.py` | Background import/sync jobs: resumable, cancellable, restart-safe |
@@ -34,11 +34,11 @@
 
 Details: [mcp-server.md](mcp-server.md).
 
-## fitdash: `.claude/skills/stats/scripts/`
+## The dashboard: `.claude/skills/stats/scripts/`
 
 | Module | Role |
 | --- | --- |
-| `data.py` | Opens the DB read-only and builds the **model**: one JSON-serializable dict with every number (`fitdash --json`) |
+| `data.py` | Opens the DB read-only and builds the **model**: one JSON-serializable dict with every number (`oomph --json`) |
 | `scores.py` | Pure formulas, no I/O: recovery, strain, sleep, load, freshness, exercises, insights stats |
 | `dashboard.py` | Renders the model with [rich](https://github.com/Textualize/rich), plus the CLI (`tag`, `lift`, `journal`, `coach`, `brief`, `web`) |
 | `charts.py`, `muscle_icons.py` | Rings, sparklines, braille line charts, bars, half-block pixel icons |
@@ -48,7 +48,7 @@ Details: [mcp-server.md](mcp-server.md).
 | `brief.py`, `web.py` | Notification, terminal-style HTML page, launchd agents |
 | `../app/` | The phone app: `index.html`, `app.css`, `app.js` (plain JS, SVG charts), manifest, icons |
 | `tz.py` | Display timezone |
-| `sync_now.py` | Runs one sync through the server's own code, for fitdash's auto-refresh |
+| `sync_now.py` | Runs one sync through the server's own code, for Oomph's auto-refresh |
 
 Rules the code follows:
 
@@ -87,11 +87,11 @@ iPhone mode with `uv run --script docs/demo/make_app_demos.py`.
 
 ```sh
 uv run pytest                                                                     # server
-uv run --no-project --with rich --with pytest pytest .claude/skills/stats/tests   # fitdash
+uv run --no-project --with rich --with pytest pytest .claude/skills/stats/tests   # oomph
 uv run --script docs/demo/make_demos.py                                           # terminal screenshots
 uv run --script docs/demo/make_app_demos.py                                       # phone app screenshots
 ```
 
 Everything runs offline on synthetic data. The server tests use fakes of the Google and Fitbit
-APIs that reject anything the real API would. fitdash's `fixture_db.py` builds a 70-day synthetic
+APIs that reject anything the real API would. Oomph's `fixture_db.py` builds a 70-day synthetic
 history on the real schema. Tests never call Claude or the network.

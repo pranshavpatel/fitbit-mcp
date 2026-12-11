@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-log = logging.getLogger("fitbit_mcp")
+log = logging.getLogger("oomph")
 
 
 def utcnow() -> str:
@@ -204,7 +204,7 @@ class RedactingFilter(logging.Filter):
 
 def configure_logging(log_dir: Path | None = None, level: str = "INFO") -> None:
     """Diagnostics go to stderr (and optionally a private log file); never stdout."""
-    root = logging.getLogger("fitbit_mcp")
+    root = logging.getLogger("oomph")
     root.setLevel(level)
     root.propagate = False
     for handler in list(root.handlers):

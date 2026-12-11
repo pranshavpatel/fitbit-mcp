@@ -1,19 +1,19 @@
 """Coach notes: a short, WHOOP-coach-style message at the top of the Today box.
 
-    fitdash coach run                 write a note if one is due (morning / after a workout / evening)
-    fitdash coach run --kind morning --force      write one now regardless
-    fitdash coach run --dry-run       show what would be sent and written, change nothing
-    fitdash coach set <kind> "text"   save a note you (or Claude in a chat) wrote
-    fitdash coach show                today's notes
-    fitdash coach --install | --uninstall         check every 30 min (launchd)
-    fitdash insights [--no-sync] [--dry-run] [--last] [--json]
+    oomph coach run                 write a note if one is due (morning / after a workout / evening)
+    oomph coach run --kind morning --force      write one now regardless
+    oomph coach run --dry-run       show what would be sent and written, change nothing
+    oomph coach set <kind> "text"   save a note you (or Claude in a chat) wrote
+    oomph coach show                today's notes
+    oomph coach --install | --uninstall         check every 30 min (launchd)
+    oomph insights [--no-sync] [--dry-run] [--last] [--json]
                                       on demand: actionable insights on today and on the past week
 
-`fitdash insights` (also `fitdash coach insights`) reads every stat fitdash has and returns two
+`oomph insights` (also `oomph coach insights`) reads every stat oomph has and returns two
 sets of insights, each a finding with the numbers behind it plus one concrete action: TODAY (this
 day's recovery, sleep, strain, steps, food and priorities) and PAST 7 DAYS (trends, patterns and
 what to change next week). The last Claude-written result is kept in
-~/.fitbit-mcp/coaching/insights.json (`--last` shows it); rule-based fallbacks are not saved.
+~/.oomph/coaching/insights.json (`--last` shows it); rule-based fallbacks are not saved.
 
 When a note is due:
   morning   05:00-12:00, once last night's sleep is in (or from 10:30 regardless), once a day
@@ -25,7 +25,8 @@ servers: it receives a detailed summary (today, the last 7 days, training, body,
 earlier notes and your coaching profile) and returns text, nothing else. The user has said they're
 happy to share their health data, so the summary is as complete as is useful. If the
 CLI isn't available or fails, the Today box shows a rule-based note instead (marked "auto").
-Notes are stored in ~/.fitbit-mcp/coaching/notes.json.
+Notes are stored in coaching/notes.json in your data folder (~/.oomph, or ~/.fitbit-mcp on a setup from
+before the rename).
 """
 from __future__ import annotations
 
@@ -40,13 +41,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from tz import local_zone
+import paths
 
 NY = local_zone()      # the display timezone (tz.py); named NY for history
 KINDS = ("morning", "midday", "activity", "evening")
 KIND_TITLE = {"morning": "Morning", "midday": "Midday check-in", "activity": "After your workout",
               "evening": "Closing the day", "note": "Note"}
 MIDDAY = (13 * 60, 16 * 60)       # the priorities check-in, once, if today's priorities are still open
-LABEL = "com.fitdash.coach"
+LABEL = "com.oomph.coach"
 MAX_WORDS = 75
 KEEP = 90                         # notes kept in the file
 
@@ -71,7 +73,7 @@ Rules:
 - The user's top 3 priorities for the day (`priorities`) are the point of the day; health serves
   them. Help them be intentional: name a priority by its words, link it to their energy, and be
   encouraging but honest. Never guilt-trip. If none are set, ask them to pick 3
-  (`fitdash priorities`, or the phone app's Log tab).
+  (`oomph priorities`, or the phone app's Log tab).
 
 Note types:
 - morning: how they recovered and slept, and what today should look like (training intensity
@@ -82,7 +84,7 @@ Note types:
   cut-off). If one is already done, acknowledge it.
 - activity: react to the workout that just ended (load, zones, how it fits today's target and the
   week, recovery/fueling/sleep implications). Name the workout.
-- evening: close the day. Ask how the priorities went (they can mark them with `fitdash priorities`
+- evening: close the day. Ask how the priorities went (they can mark them with `oomph priorities`
   or in the app), credit what got done, and turn anything missed into one small, specific step for
   tomorrow. Then health: strain vs target and tonight's asleep-by time.
 """
@@ -397,9 +399,9 @@ def fallback(m: dict, now: datetime) -> str:
     sc = (sl.get("score") or {}).get("score")
     items = ((m.get("priorities") or {}).get("today") or {}).get("items") or []
     if k == "evening" and items and any(not i.get("status") for i in items):
-        parts.append("How did your priorities go? Mark them with fitdash priorities.")
+        parts.append("How did your priorities go? Mark them with oomph priorities.")
     if k == "morning" and not items:
-        parts.append("Set today's top 3 priorities: fitdash priorities.")
+        parts.append("Set today's top 3 priorities: oomph priorities.")
     if k == "evening":
         if st.get("day") is not None and st.get("target"):
             lo, hi = st["target"]
@@ -581,7 +583,7 @@ def attention_action(text: str, m: dict) -> str:
     and _verdict(), and on the model's own state where the right direction depends on it."""
     t = text.lower()
     if text == ((m.get("sleep") or {}).get("sync_note") or {}).get("text"):
-        return "Open the Fitbit app on your phone now, then run fitdash --sync."
+        return "Open the Fitbit app on your phone now, then run oomph --sync."
     if t.startswith("recovery"):
         return "Keep today's training easy and aim for a full night."
     if t.startswith("sleep score") or t.startswith("sleep debt") or t.startswith("no sleep recorded"):
@@ -679,7 +681,7 @@ def load_insights(home: Path) -> dict | None:
     return data if isinstance(data, dict) and isinstance(data.get("today"), dict) else None
 
 
-# ---------------------------------------------------------------- workout analysis (fitdash insights --workout)
+# ---------------------------------------------------------------- workout analysis (oomph insights --workout)
 
 WORKOUT_SYSTEM = """You are the user's strength and conditioning coach. They just asked you to review their most
 recent workout. You get the session in full (JSON): every logged set, how each exercise compares with the last
@@ -733,7 +735,7 @@ SAFETY. If the profile or `training.impact_spike_knee` flags the knee, never sug
 If `training.load_zone` is "caution" or "high", don't suggest extra sessions, sets or volume this week. On a red
 recovery day, nothing hard today. Pain is not something to train through: for joint pain, suggest a clinician.
 With no logged sets (only a Fitbit session), review duration, heart rate, zones and strain, leave exercises
-empty, and suggest logging the sets with fitdash lift.
+empty, and suggest logging the sets with oomph lift.
 
 STYLE. Plain text in the strings: no markdown, no emoji. Dates as weekdays.
 """
@@ -946,7 +948,7 @@ def fallback_workout(ctx: dict, entries: list[dict]) -> dict:
         return {"headline": "{} on {}".format(w.get("what", "Workout"), ctx["workout_date"].split()[0]), "rating": "good",
                 "summary": finding, "exercises": [],
                 "tips": [{"level": "watch", "finding": "No sets are logged for this session, so there's nothing to compare.",
-                          "action": "Log your sets today with fitdash lift, e.g. fitdash lift yesterday bench 3x8@60."},
+                          "action": "Log your sets today with oomph lift, e.g. oomph lift yesterday bench 3x8@60."},
                          _recovery_tip(ctx)]}
     exercises, ups, downs = [], 0, 0
     for r in ses["exercises"]:
@@ -1072,9 +1074,9 @@ def plist_path() -> Path:
     return Path.home() / "Library" / "LaunchAgents" / (LABEL + ".plist")
 
 
-def install(home: Path, fitdash: list[str], path_env: str, every_min: int = 30) -> int:
+def install(home: Path, oomph: list[str], path_env: str, every_min: int = 30) -> int:
     log = str(home / "coach.log")
-    plist = {"Label": LABEL, "ProgramArguments": fitdash + ["coach", "run"], "StartInterval": every_min * 60,
+    plist = {"Label": LABEL, "ProgramArguments": oomph + ["coach", "run"], "StartInterval": every_min * 60,
              "RunAtLoad": True, "EnvironmentVariables": {"PATH": path_env},
              "StandardOutPath": log, "StandardErrorPath": log}
     p = plist_path()
@@ -1087,14 +1089,16 @@ def install(home: Path, fitdash: list[str], path_env: str, every_min: int = 30) 
     if r.returncode != 0:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
+    paths.retire_legacy_agent(LABEL)      # only once the new agent loaded, so a failed install keeps the old one
     print("coach checks every {} min for a due note (morning / after workouts / evening); log {}".format(every_min, log))
     if not claude_bin():
         print("  note: the `claude` CLI wasn't found, so notes will be rule-based until it is", file=sys.stderr)
-    print("  remove with: fitdash coach --uninstall")
+    print("  remove with: oomph coach --uninstall")
     return 0
 
 
 def uninstall() -> int:
+    paths.retire_legacy_agent(LABEL)
     subprocess.run(["launchctl", "bootout", "gui/{}/{}".format(os.getuid(), LABEL)], capture_output=True)
     if plist_path().exists():
         plist_path().unlink()

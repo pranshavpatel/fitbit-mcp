@@ -5,7 +5,7 @@ selection or use of the MCP tools. The separate
 [MCP tool-use eval](mcp-eval.md) has its own
 [synthetic baseline results](mcp-eval.md).
 
-`fitdash insights` sends the day's stats to Claude and shows back 3–4 insights about today and
+`oomph insights` sends the day's stats to Claude and shows back 3–4 insights about today and
 3–5 about the week, each a finding plus an action. Reading a few replies doesn't tell you how often
 it advises a run to someone with a flagged knee, or invents a number. This eval measures that
 across a fixed set of situations, so a prompt or model change can be judged by numbers instead of
@@ -23,7 +23,7 @@ partly synced, a morning with little activity so far, weight above or below lean
 raised skin temperature, and missing step days. After the edits it recomputes the verdict, the
 "needs attention" list and the strain target, exactly as the dashboard would. Each scenario lists
 the extra checks it needs: for example, a knee spike scenario adds `no_run_advice`. The user
-message is byte-for-byte what `fitdash insights` sends.
+message is byte-for-byte what `oomph insights` sends.
 
 **Dev and holdout split.** 30 dev scenarios were used to find failures and write the new prompt.
 I wrote 12 holdout scenarios (`ho_*`) before reading any model output and used them only for the
@@ -126,7 +126,7 @@ So two of the three were grader errors, and none of the v2 replies advised runni
 With v2, Haiku matches Opus on this eval at about 1/24 of the cost. The prompt mattered far more
 than the model: v1 → v2 is worth +43 to +50 points, while the spread between models under v2 is 2.
 
-**Decision.** `fitdash insights` now uses Haiku by default (`coach.INSIGHTS_MODEL`). On this eval it
+**Decision.** `oomph insights` now uses Haiku by default (`coach.INSIGHTS_MODEL`). On this eval it
 matched the larger models' quality at a fraction of the cost. `"insights_model"` in `stats.json`
 switches it back (`"default"` uses the Claude CLI's own default model). The workout review has its
 own eval and default (below). The coach notes aren't evaluated yet, so they keep the CLI default.
@@ -178,7 +178,7 @@ Opus's cost.
   above). Its actions are now tied to each attention item: a load warning says to hold off, a
   skin-temperature flag points to a clinician.
 
-## The workout review (`fitdash insights --workout`)
+## The workout review (`oomph insights --workout`)
 
 The second LLM feature reviews the latest session lift by lift. It has its own eval, built the same
 way: [`workout_scenarios.py`](../.claude/skills/stats/evals/workout_scenarios.py) and

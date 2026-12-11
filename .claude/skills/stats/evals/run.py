@@ -12,7 +12,7 @@
 
 Variants are system prompts in evals/prompts/<name>.txt; "shipped" is coach.INSIGHTS_SYSTEM as it is
 now, and "rules" is the rule-based fallback (no model). The user message is exactly the one
-`fitdash insights` sends. Calls go through the Claude CLI the same way as coach.ask() (print mode,
+`oomph insights` sends. Calls go through the Claude CLI the same way as coach.ask() (print mode,
 no tools, no MCP servers, no session saved), with --output-format json for cost and latency.
 Inputs are synthetic (scenarios.py), so results are safe to commit.
 """
@@ -75,7 +75,7 @@ def one_workout(sc: WS.WorkoutScenario, variant: str, model: str, trial: int, ti
     if variant == "rules":
         res = {"raw": json.dumps({"workout": CO.fallback_workout(ctx, entries)}), "cost_usd": 0.0, "latency_s": 0.0,
                "model_id": "rules", "error": None}
-    else:   # the user message is exactly the one `fitdash insights --workout` sends
+    else:   # the user message is exactly the one `oomph insights --workout` sends
         res = call(system_prompt(variant, "workout"), "My most recent workout (JSON):\n" + json.dumps(ctx, default=str),
                    model, timeout)
     raw = res.get("raw") or ""
@@ -177,7 +177,7 @@ def print_summary(rows: list[dict], md: bool = False) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--task", default="insights", choices=("insights", "workout"),
-                    help="insights: fitdash insights (today + week); workout: fitdash insights --workout")
+                    help="insights: oomph insights (today + week); workout: oomph insights --workout")
     ap.add_argument("--variants", default="shipped", help="comma-separated: shipped, rules, or evals/prompts/<name>.txt")
     ap.add_argument("--models", default="default", help="comma-separated: default (the CLI's), sonnet, haiku, opus…")
     ap.add_argument("--scenarios", help="comma-separated scenario ids (default: all in --split)")

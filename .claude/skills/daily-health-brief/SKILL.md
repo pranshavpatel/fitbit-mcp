@@ -1,6 +1,6 @@
 ---
 name: daily-health-brief
-description: Daily health summary and coaching from the user's own Fitbit / Google Health data (fitbit-local MCP), with terminal charts for sleep stages, sleep history, resting HR, HRV, steps and training load, followed by a concrete plan for the day. Use this whenever the user asks how they're doing today, for their daily summary, daily brief, health check-in, readiness, "should I train today", "how did I sleep", "what should I do today" about workouts or recovery, or wants their Fitbit stats shown as charts in the CLI, even if they don't say "brief". Not for calendar/schedule morning briefs.
+description: Daily health summary and coaching from the user's own Fitbit / Google Health data (Oomph MCP), with terminal charts for sleep stages, sleep history, resting HR, HRV, steps and training load, followed by a concrete plan for the day. Use this whenever the user asks how they're doing today, for their daily summary, daily brief, health check-in, readiness, "should I train today", "how did I sleep", "what should I do today" about workouts or recovery, or wants their Fitbit stats shown as charts in the CLI, even if they don't say "brief". Not for calendar/schedule morning briefs.
 ---
 
 # Daily health brief
@@ -13,9 +13,9 @@ The script does all the arithmetic, so the coaching can focus on judgment.
 
 The dashboard reads only the local database, so sync first. This only reads from Google.
 
-1. `mcp__fitbit-local__sync_data` with `provider: "google"`, `overlap_days: 2`. The overlap
+1. `mcp__oomph__sync_data` with `provider: "google"`, `overlap_days: 2`. The overlap
    picks up last night's sleep and late-arriving daily values.
-2. Poll `mcp__fitbit-local__job_status` with the returned `job_id` until it finishes. A sync
+2. Poll `mcp__oomph__job_status` with the returned `job_id` until it finishes. A sync
    usually finishes in under 30 seconds. While you wait, give the user a one-line update.
 3. If the job **fails**, don't present the brief as current. Check `connection_status`. The usual
    cause is the Google refresh token expiring after 7 days while the consent screen is in Testing
@@ -48,7 +48,7 @@ light terminal.
 
 ## 3. Coach
 
-Read `~/.fitbit-mcp/coaching/profile.md` if it exists. It holds the user's goals, preferences and
+Read `coaching/profile.md` in your data folder: `$OOMPH_HOME` (or `$FITBIT_MCP_HOME`) if set; otherwise `~/.oomph` if it has `fitbit.sqlite3`; otherwise `~/.fitbit-mcp` if it exists (a setup from before the rename); otherwise `~/.oomph` if it exists. It holds the user's goals, preferences and
 constraints, such as training split, bedtime goal and injury notes. The user's own words in this
 conversation override it. The profile records **intentions**, not completed workouts, so never
 treat a planned split day as done.
@@ -104,5 +104,5 @@ motivational filler. 120–250 words is usually enough.
 ### Keeping the profile current
 
 If the user states a new goal, schedule, bedtime or injury update, offer to update
-`~/.fitbit-mcp/coaching/profile.md`. Edit only after they agree, and keep it to their own words
+`coaching/profile.md` in that same data folder (never create `~/.oomph` just for it). Edit only after they agree, and keep it to their own words
 and the date. That file is local; never copy it or any health data into the repo.

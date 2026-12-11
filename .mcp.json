@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "fitbit-local": {
+    "oomph": {
       "type": "stdio",
       "command": "uv",
       "args": [
@@ -9,11 +9,8 @@
         "--frozen",
         "--directory",
         "${CLAUDE_PROJECT_DIR:-.}",
-        "fitbit-mcp"
-      ],
-      "env": {
-        "FITBIT_MCP_HOME": "${FITBIT_MCP_HOME:-~/.fitbit-mcp}"
-      }
+        "oomph-mcp"
+      ]
     }
   }
 }

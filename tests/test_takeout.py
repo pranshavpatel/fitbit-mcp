@@ -10,9 +10,9 @@ import zipfile
 
 import pytest
 
-from fitbit_mcp import queries
-from fitbit_mcp.server import _takeout
-from fitbit_mcp.takeout import Limits, TakeoutError, extract, safe_member_path
+from oomph import queries
+from oomph.server import _takeout
+from oomph.takeout import Limits, TakeoutError, extract, safe_member_path
 
 from fakes import g_steps
 

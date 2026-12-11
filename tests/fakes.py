@@ -211,7 +211,7 @@ class FakeGoogle:
         kind = m.group(1)
         if kind in self.denied:
             return FakeResponse(403, {"error": {"code": 403, "status": "PERMISSION_DENIED"}})
-        from fitbit_mcp import google_registry as reg
+        from oomph import google_registry as reg
         flt = params.get("filter", "")
         self.filters.append(flt)
         spec = reg.SPECS[kind]

@@ -20,7 +20,7 @@ def test_html_page_is_self_contained(tmp_path, monkeypatch):
 
 def test_cli_html_writes_file(tmp_path, monkeypatch, capsys):
     fixture_db.create(tmp_path / "fitbit.sqlite3")
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     import subprocess
     calls = []
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: calls.append(a))
@@ -41,7 +41,7 @@ def test_install_binds_localhost_only(tmp_path, monkeypatch, capsys):
 
     import subprocess
     monkeypatch.setattr(subprocess, "run", lambda args, **k: calls.append(args) or R())
-    assert W.install(tmp_path / ".fitbit-mcp", every_min=30) == 0
+    assert W.install(tmp_path / ".oomph", every_min=30) == 0
     server = plistlib.loads(W._plist(W.LABELS["server"]).read_bytes())
     args = server["ProgramArguments"]
     assert args[-3:] == ["app", "--port", str(W.PORT)]                      # appserver binds 127.0.0.1 itself

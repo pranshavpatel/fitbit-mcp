@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from fitbit_mcp import queries, summaries
-from fitbit_mcp.parsers.base import Rec
-from fitbit_mcp.store import Store
+from oomph import queries, summaries
+from oomph.parsers.base import Rec
+from oomph.store import Store
 
 
 @pytest.fixture

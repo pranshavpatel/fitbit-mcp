@@ -1,4 +1,4 @@
-/* fitdash phone app. Plain JS, no dependencies. Draws the model from /api/model; logs through /api/*. */
+/* oomph phone app. Plain JS, no dependencies. Draws the model from /api/model; logs through /api/*. */
 "use strict";
 
 const $ = (sel) => document.querySelector(sel);
@@ -106,7 +106,7 @@ const dayLabels = (days, every = 7) => days.map((d, i) => [i, d]).filter(([i]) =
 
 /* ------------------------------------------------------------------ api */
 async function api(path, body) {
-  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Fitdash": "1" }, body: JSON.stringify(body) } : {};
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Oomph": "1" }, body: JSON.stringify(body) } : {};
   const r = await fetch(path, { cache: "no-store", ...opt });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
@@ -133,7 +133,7 @@ async function load(force = false) {
 function header() {
   const m = S.m, titles = { today: "Today", sleep: "Sleep", train: "Training", log: "Log", trends: "Trends" };
   $("#top-title").textContent = titles[S.tab];
-  $("#top-eyebrow").textContent = m ? pdate(m.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "fitdash";
+  $("#top-eyebrow").textContent = m ? pdate(m.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "Oomph";
   const btn = $("#sync-btn"), sync = (m && m.sync) || {};
   btn.classList.toggle("busy", !!sync.running);
   const nowMs = m && m.now ? new Date(m.now).getTime() : Date.now();
@@ -447,7 +447,7 @@ function render() {
   header();
   const m = S.m;
   if (!m) return;
-  if (!m.has_data) { view.innerHTML = `<section class="card"><h2>No data yet</h2><p class="sub">${esc(m.empty_reason || "")}</p><p class="muted">Connect and import with the fitbit-local tools in Claude Code, then pull to refresh.</p></section>`; return; }
+  if (!m.has_data) { view.innerHTML = `<section class="card"><h2>No data yet</h2><p class="sub">${esc(m.empty_reason || "")}</p><p class="muted">Connect and import with the oomph tools in Claude Code, then pull to refresh.</p></section>`; return; }
   const scrollKeep = S.lastTab === S.tab ? window.scrollY : 0;
   view.innerHTML = { today: renderToday, sleep: renderSleep, train: renderTrain, log: renderLog, trends: renderTrends }[S.tab](m);
   if (S.lastTab !== S.tab) window.scrollTo(0, 0); else window.scrollTo(0, scrollKeep);

@@ -1,4 +1,4 @@
-"""Workout-review eval scenarios (fitdash insights --workout).
+"""Workout-review eval scenarios (oomph insights --workout).
 
 Each scenario is a synthetic lift log (and, for one, only a Fitbit session) on top of the same synthetic
 dashboard model as the insights eval (scenarios.base_model), plus edits to today's state: a red

@@ -80,7 +80,7 @@ a recognized scoring rubric.
   import followed by job polling, queries/pages, a summary, export, error cases,
   confirmation binding, deletion isolation and stdout purity. Its raw client
   explicitly asserts `2025-06-18`; that is not all-revision conformance evidence.
-- `.github/workflows/tests.yml` runs server/Fitdash tests plus lint/type checks.
+- `.github/workflows/tests.yml` runs server/Oomph tests plus lint/type checks.
   It does not currently run a model-driven MCP eval or official conformance job.
 - The coach result files cover prepared dashboard insights and workout reviews,
   not arbitrary natural-language requests mediated through the 13 MCP tools.

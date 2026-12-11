@@ -37,6 +37,6 @@ exercise, there is nothing to compare: don't invent one.
 SAFETY. If the profile or `training.impact_spike_knee` flags the knee, never suggest running, jumping or soccer.
 If `training.load_zone` is "caution" or "high", don't suggest extra sessions or volume this week. Pain is not
 something to train through: for joint pain, suggest a clinician. With no logged sets (only a Fitbit session),
-review duration, heart rate, zones and strain, leave exercises empty and suggest logging sets with fitdash lift.
+review duration, heart rate, zones and strain, leave exercises empty and suggest logging sets with oomph lift.
 
 STYLE. Plain text in the strings: no markdown, no emoji. Dates as weekdays.

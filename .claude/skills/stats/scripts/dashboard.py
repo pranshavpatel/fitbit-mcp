@@ -3,44 +3,44 @@
 # requires-python = ">=3.10"
 # dependencies = ["rich>=13"]
 # ///
-"""fitdash: all your Fitbit / Google Health stats as a terminal dashboard.
+"""oomph: all your Fitbit / Google Health stats as a terminal dashboard.
 
-Reads ~/.fitbit-mcp/fitbit.sqlite3 read-only. Syncing (automatic when stale) is the read-only Google
-sync of the fitbit-mcp project; `tag` and `lift` write only your own logs in ~/.fitbit-mcp.
+Reads ~/.oomph/fitbit.sqlite3 read-only. Syncing (automatic when stale) is the read-only Google
+sync of the oomph project; `tag` and `lift` write only your own logs in ~/.oomph.
 
-  fitdash                               the Today box, then every area in its own box
+  oomph                               the Today box, then every area in its own box
                                         (syncs first if the last sync is over 30 min old)
-  fitdash --sync / --no-sync            always / never sync before drawing
-  fitdash --section freshness           one panel: today|sleep|recovery|insights|journal|
+  oomph --sync / --no-sync            always / never sync before drawing
+  oomph --section freshness           one panel: today|sleep|recovery|insights|journal|
                                         freshness|lifting|strain|workouts|training|week|body|logs
-  fitdash --section freshness --sort freshness   least-recovered muscles first
-  fitdash --period week                 7- or 30-day averages vs the previous period (week|month)
-  fitdash --date 2026-10-07 --days 42 --width 120 --no-color --json
-  fitdash tag <YYYY-MM-DD|today|yesterday> <split day>
+  oomph --section freshness --sort freshness   least-recovered muscles first
+  oomph --period week                 7- or 30-day averages vs the previous period (week|month)
+  oomph --date 2026-10-07 --days 42 --width 120 --no-color --json
+  oomph tag <YYYY-MM-DD|today|yesterday> <split day>
                                         record what a lift trained (push, pull, legs, arms, ...)
-  fitdash lift [yesterday|YYYY-MM-DD] bench 3x8@60 row 4x10@50
+  oomph lift [yesterday|YYYY-MM-DD] bench 3x8@60 row 4x10@50
                                         log sets (kg; 25lb for pounds; no @ = bodyweight);
-                                        `fitdash lift` shows today, `fitdash lift undo` removes the last
-  fitdash journal [yesterday] +stretch -alcohol note "…"
-                                        daily habits + note (`fitdash journal` alone asks each one;
-                                        `fitdash journal habits` lists them)
-  fitdash --html [PATH]                 the dashboard as a phone-friendly web page
-  fitdash app [--port 8787]             the phone app: view everything, log habits and lifts
-  fitdash web --install | --status | --uninstall
+                                        `oomph lift` shows today, `oomph lift undo` removes the last
+  oomph journal [yesterday] +stretch -alcohol note "…"
+                                        daily habits + note (`oomph journal` alone asks each one;
+                                        `oomph journal habits` lists them)
+  oomph --html [PATH]                 the dashboard as a phone-friendly web page
+  oomph app [--port 8787]             the phone app: view everything, log habits and lifts
+  oomph web --install | --status | --uninstall
                                         run the phone app in the background (this Mac only) and keep
                                         the terminal-style page fresh; reach it from your phone with
                                         Tailscale: tailscale serve --bg 8787
-  fitdash food add "veggie wrap" 500 p=20 c=69 f=17 [meal=lunch] | food | food undo
+  oomph food add "veggie wrap" 500 p=20 c=69 f=17 [meal=lunch] | food | food undo
                                         log what you ate (kcal + macros, usually estimates)
-  fitdash priorities [set "…" "…" "…" | done 1 | some 2 | missed 3 | reflect "…" | show]
+  oomph priorities [set "…" "…" "…" | done 1 | some 2 | missed 3 | reflect "…" | show]
                                         today's top 3: asked in the morning, reviewed in the evening
-  fitdash coach run | show | set <kind> "text" | --install | --uninstall
+  oomph coach run | show | set <kind> "text" | --install | --uninstall
                                         the coach note in the Today box: written by Claude in the
                                         morning, after workouts and in the evening
-  fitdash brief [--print]               sync + one notification: recovery, sleep, today's session
-  fitdash brief --install [HH:MM] | --uninstall | --status
+  oomph brief [--print]               sync + one notification: recovery, sleep, today's session
+  oomph brief --install [HH:MM] | --uninstall | --status
                                         run the brief every morning (launchd, this Mac only)
-  fitdash --section lifting|insights|journal
+  oomph --section lifting|insights|journal
                                         sets & progress · what drives your recovery · habits
 """
 from __future__ import annotations
@@ -70,6 +70,7 @@ import muscle_icons as MI  # noqa: E402
 import data as D  # noqa: E402
 import scores as S  # noqa: E402
 from charts import C, T, fit  # noqa: E402
+import paths
 
 SECTIONS = ("today", "overview", "sleep", "recovery", "insights", "journal", "muscles", "freshness", "lifting", "strain", "workouts",
             "training", "week", "body", "logs")
@@ -913,8 +914,8 @@ def sec_freshness(m: dict, w: int, color: bool = True, sort: str = "default") ->
     out.append(fit(head, w))
     if not mu.get("has_strength"):
         out.append(fit(T(("· no strength sessions logged", MF["dim"])), w))
-        out += K.para("Log sets with: fitdash lift bench 3x8@60 row 4x10@50 (or tag a session: "
-                      "fitdash tag <date> <split day>)", w, MF["dim"])
+        out += K.para("Log sets with: oomph lift bench 3x8@60 row 4x10@50 (or tag a session: "
+                      "oomph tag <date> <split day>)", w, MF["dim"])
         return out
     rows = list(mu["rows"])
     ready = sum(1 for r in rows if r["fresh"] >= S.READY_PCT)
@@ -952,7 +953,7 @@ def sec_freshness(m: dict, w: int, color: bool = True, sort: str = "default") ->
         note += " · assumed from your split: " + ", ".join(
             "{} {}".format(sdate(x["date"])[:3], split_title(x["what"]).lower()) for x in assumed)
     if mu["unlabeled_recent"]:
-        note += " · untagged lift {}: fitdash tag".format(", ".join(sdate(x)[:3] for x in mu["unlabeled_recent"]))
+        note += " · untagged lift {}: oomph tag".format(", ".join(sdate(x)[:3] for x in mu["unlabeled_recent"]))
     out += K.para(note, w, MF["dim"])
     return out
 
@@ -1560,7 +1561,7 @@ def _priority_lines(m: dict, w: int) -> list[Text]:
         head.append("  {} of {} done this week · {}-day streak".format(wk["done"], wk["items"], wk["streak"]), style=C["muted"])
     out = [fit(head, w)]
     if not items:
-        out += K.para("None set yet. What are today's top 3? fitdash priorities set \"…\" \"…\" \"…\"",
+        out += K.para("None set yet. What are today's top 3? oomph priorities set \"…\" \"…\" \"…\"",
                       w, C["muted"], indent=2, prefix=Text("  "))
     else:
         col = {"done": C["good"], "partial": C["watch"], "missed": C["flag"], None: C["ink2"]}
@@ -1570,7 +1571,7 @@ def _priority_lines(m: dict, w: int) -> list[Text]:
             out += K.para("{}. {}".format(k, it["text"]) + tail, w, C["ink"] if st is None else C["ink2"], indent=6,
                           prefix=T(("  {} ".format(PR.GLYPH[st]), "bold " + col[st])))
         if pr.get("prompt") == "review":
-            out.append(fit(T(("  How did they go? fitdash priorities", C["muted"])), w))
+            out.append(fit(T(("  How did they go? oomph priorities", C["muted"])), w))
         if e.get("reflection"):
             out += K.para("“{}”".format(e["reflection"]), w, C["muted"], indent=4, prefix=Text("    "))
     out.append(blank())
@@ -1800,7 +1801,7 @@ def sec_lifting(m: dict, w: int) -> list[Text]:
     out: list[Text] = []
     if not lf.get("has_log"):
         out += headline(w, "none", ("No sets logged", "yet"))
-        out += takeaway("Log a session in one line, e.g.  fitdash lift bench 3x8@60 row 4x10@50  "
+        out += takeaway("Log a session in one line, e.g.  oomph lift bench 3x8@60 row 4x10@50  "
                         "(pullups 3x8 for bodyweight, 25lb for pounds). Then this box shows hard sets per "
                         "muscle against the 10-20 a week that builds muscle, your progress on each lift, "
                         "and Muscle Freshness uses your real sets.", w)
@@ -1898,7 +1899,7 @@ def sec_lifting(m: dict, w: int) -> list[Text]:
             out.append(fit(row, w))
         out.append(blank())
     out += details([("sets", "a hard set counts 1 for the main muscle, ½ for helpers"), ("1RM", "estimated from your best set"),
-                    ("deep dive", "fitdash --section lifting")], w)
+                    ("deep dive", "oomph --section lifting")], w)
     return out
 
 
@@ -2118,8 +2119,8 @@ def sec_journal(m: dict, w: int) -> list[Text]:
         rows = j.get("rows") or []
         ex = ["+" + r["key"] for r in rows if r.get("good") is True][:1] + \
              ["-" + r["key"] for r in rows if r.get("good") is not True][:2]
-        out += takeaway('Log a day in one line: fitdash journal {} note "…", or run '.format(" ".join(ex)) +
-                        "fitdash journal to be asked each habit. After about 5 days with and 5 without a habit, "
+        out += takeaway('Log a day in one line: oomph journal {} note "…", or run '.format(" ".join(ex)) +
+                        "oomph journal to be asked each habit. After about 5 days with and 5 without a habit, "
                         "its link to your next-morning Recovery shows up here and in What drives your recovery.", w)
         return out
     rows, days = j["rows"], j["days"]
@@ -2139,7 +2140,7 @@ def sec_journal(m: dict, w: int) -> list[Text]:
                     ("{:.0f}%".format(100 * statistics.fmean(week)) if week else "—", "of habits on track, last 7 days"),
                     ("{}/7".format(j["logged7"]), "days logged"), ("{}".format(j["streak"]), "day streak"))
     if not j["today_logged"] and not j["yesterday_logged"]:
-        out += takeaway("Yesterday isn't logged yet: fitdash journal yesterday", w)
+        out += takeaway("Yesterday isn't logged yet: oomph journal yesterday", w)
     out.append(blank())
     out += _journal_trend(m, w)
     label_w = min(22, max(12, max(len(r["label"]) for r in rows) + 1))
@@ -2308,8 +2309,8 @@ def render(m: dict, console: Console, width: int, section: str | None = None, fu
     color = console.color_system is not None and not console.no_color
     bw = min(width, MAX_W)
     if not m.get("has_data"):
-        console.print(panel("fitdash", nodata_lines(bw - 4, "No data to show: {}.".format(m.get("empty_reason", "empty")), 0) +
-                            nodata_lines(bw - 4, "Connect and import with the fitbit-local tools, then run this again.", 0),
+        console.print(panel("oomph", nodata_lines(bw - 4, "No data to show: {}.".format(m.get("empty_reason", "empty")), 0) +
+                            nodata_lines(bw - 4, "Connect and import with the oomph tools, then run this again.", 0),
                             bw, "muted"))
         return
     inner = bw - 4
@@ -2369,12 +2370,12 @@ def make_console(width: int, no_color: bool, file=None, force_terminal: bool | N
 
 
 def tag(argv: list[str]) -> int:
-    """fitdash tag <date> <split day>: record what a strength session trained.
+    """oomph tag <date> <split day>: record what a strength session trained.
 
     <date> is YYYY-MM-DD, "today" or "yesterday". <split day> matches your split by keyword
-    (push, pull, legs, arms, …). Writes only ~/.fitbit-mcp/training_log.json."""
+    (push, pull, legs, arms, …). Writes only ~/.oomph/training_log.json."""
     if len(argv) != 2:
-        print("usage: fitdash tag <YYYY-MM-DD|today|yesterday> <split day>", file=sys.stderr)
+        print("usage: oomph tag <YYYY-MM-DD|today|yesterday> <split day>", file=sys.stderr)
         return 2
     when, what = argv
     today = datetime.now(D.NY).date()
@@ -2399,8 +2400,8 @@ def tag(argv: list[str]) -> int:
     return 0
 
 
-REPO = Path(__file__).resolve().parents[4]          # .claude/skills/stats/scripts → the fitbit-mcp repo
-SYNC_MAX_AGE_MIN = float(os.environ.get("FITDASH_SYNC_MAX_AGE", "30"))
+REPO = Path(__file__).resolve().parents[4]          # .claude/skills/stats/scripts → the oomph repo
+SYNC_MAX_AGE_MIN = float(paths.env("SYNC_MAX_AGE", "30"))
 FULL_HR_EVERY_MIN = 60
 
 
@@ -2426,7 +2427,7 @@ def auto_sync(force: bool = False) -> None:
     if not force and age is not None and age < SYNC_MAX_AGE_MIN:
         return
     if not (REPO / "pyproject.toml").exists():
-        print("  sync skipped: fitbit-mcp project not found at {}".format(REPO), file=sys.stderr)
+        print("  sync skipped: oomph project not found at {}".format(REPO), file=sys.stderr)
         return
     print("  last sync {}; refreshing…".format("never" if age is None else
           "{:.0f} min ago".format(age) if age < 120 else "{:.0f} h ago".format(age / 60)), file=sys.stderr)
@@ -2448,7 +2449,7 @@ def auto_sync(force: bool = False) -> None:
 
 
 def lift(argv: list[str]) -> int:
-    """fitdash lift <exercise> 3x8@60 …: log sets to ~/.fitbit-mcp/lift_log.json (see lifts.py)."""
+    """oomph lift <exercise> 3x8@60 …: log sets to ~/.oomph/lift_log.json (see lifts.py)."""
     import lifts as L
     if argv[:1] in (["-h"], ["--help"]):
         print(L.__doc__)
@@ -2457,7 +2458,7 @@ def lift(argv: list[str]) -> int:
 
 
 def journal(argv: list[str]) -> int:
-    """fitdash journal [day] +habit -habit note "…": the daily journal (see journal.py)."""
+    """oomph journal [day] +habit -habit note "…": the daily journal (see journal.py)."""
     import journal as J
     if argv[:1] in (["-h"], ["--help"]):
         print(J.__doc__)
@@ -2466,7 +2467,7 @@ def journal(argv: list[str]) -> int:
 
 
 def coach(argv: list[str]) -> int:
-    """fitdash coach run|set|show|--install|--uninstall (see coach.py)."""
+    """oomph coach run|set|show|--install|--uninstall (see coach.py)."""
     import coach as CO
     import web as W
     if not argv or argv[0] in ("-h", "--help"):
@@ -2475,7 +2476,7 @@ def coach(argv: list[str]) -> int:
     home = D.data_home()
     now = datetime.now(D.NY)
     if argv[0] == "--install":
-        return CO.install(home, W._fitdash(), W._path_env())
+        return CO.install(home, W._oomph(), W._path_env())
     if argv[0] == "--uninstall":
         return CO.uninstall()
     if argv[0] == "show":
@@ -2487,7 +2488,7 @@ def coach(argv: list[str]) -> int:
         return 0
     if argv[0] == "set":
         if len(argv) < 3 or argv[1] not in CO.KINDS + ("note",):
-            print('usage: fitdash coach set <morning|activity|evening|note> "text"', file=sys.stderr)
+            print('usage: oomph coach set <morning|activity|evening|note> "text"', file=sys.stderr)
             return 2
         CO.add(home, argv[1], " ".join(argv[2:]), now, "manual")
         _refresh_page()
@@ -2498,7 +2499,7 @@ def coach(argv: list[str]) -> int:
     if argv[0] != "run":
         print("unknown coach command: {}".format(argv[0]), file=sys.stderr)
         return 2
-    ap = argparse.ArgumentParser(prog="fitdash coach run")
+    ap = argparse.ArgumentParser(prog="oomph coach run")
     ap.add_argument("--kind", choices=CO.KINDS)
     ap.add_argument("--force", action="store_true", help="write a note even if none is due")
     ap.add_argument("--dry-run", action="store_true", help="print the context and the note; save nothing")
@@ -2628,12 +2629,12 @@ def render_workout(result: dict, console: Console, width: int) -> None:
 
 
 def workout_insights(args, home: Path, width: int) -> int:
-    """fitdash insights --workout: a detailed review of the most recent workout."""
+    """oomph insights --workout: a detailed review of the most recent workout."""
     import coach as CO
     if args.last:
         result = CO.load_workout_insights(home)
         if not result:
-            print("no workout review yet: run fitdash insights --workout", file=sys.stderr)
+            print("no workout review yet: run oomph insights --workout", file=sys.stderr)
             return 1
     else:
         if not args.no_sync and not args.dry_run:
@@ -2654,7 +2655,7 @@ def workout_insights(args, home: Path, width: int) -> int:
             profile = ""
         ctx = CO.workout_context(m, lift_sets, now, profile)
         if not ctx:
-            print("no workout found: log one with fitdash lift, or sync a Fitbit session", file=sys.stderr)
+            print("no workout found: log one with oomph lift, or sync a Fitbit session", file=sys.stderr)
             return 1
         if args.dry_run:
             print(CO.WORKOUT_SYSTEM)
@@ -2681,10 +2682,10 @@ def workout_insights(args, home: Path, width: int) -> int:
 
 
 def insights(argv: list[str]) -> int:
-    """fitdash insights: Claude reads every stat and returns actionable insights for today and the week."""
+    """oomph insights: Claude reads every stat and returns actionable insights for today and the week."""
     import coach as CO
     import food as F
-    ap = argparse.ArgumentParser(prog="fitdash insights", description=insights.__doc__)
+    ap = argparse.ArgumentParser(prog="oomph insights", description=insights.__doc__)
     ap.add_argument("--no-sync", action="store_true")
     ap.add_argument("--last", action="store_true", help="show the last insights again; don't ask Claude")
     ap.add_argument("--workout", action="store_true",
@@ -2701,7 +2702,7 @@ def insights(argv: list[str]) -> int:
     if args.last:
         result = CO.load_insights(home)
         if not result:
-            print("no insights yet: run fitdash insights", file=sys.stderr)
+            print("no insights yet: run oomph insights", file=sys.stderr)
             return 1
     else:
         if not args.no_sync and not args.dry_run:
@@ -2762,9 +2763,9 @@ def _refresh_page() -> None:
 
 
 def app(argv: list[str]) -> int:
-    """fitdash app [--port N]: serve the phone app on 127.0.0.1 (see appserver.py)."""
+    """oomph app [--port N]: serve the phone app on 127.0.0.1 (see appserver.py)."""
     import appserver as A
-    ap = argparse.ArgumentParser(prog="fitdash app", description=A.__doc__,
+    ap = argparse.ArgumentParser(prog="oomph app", description=A.__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8787)
     args = ap.parse_args(argv)
@@ -2776,9 +2777,9 @@ def app(argv: list[str]) -> int:
 
 
 def web(argv: list[str]) -> int:
-    """fitdash web --install | --uninstall | --status: the phone page (see web.py)."""
+    """oomph web --install | --uninstall | --status: the phone page (see web.py)."""
     import web as W
-    ap = argparse.ArgumentParser(prog="fitdash web", description=W.__doc__,
+    ap = argparse.ArgumentParser(prog="oomph web", description=W.__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--install", action="store_true")
@@ -2792,9 +2793,9 @@ def web(argv: list[str]) -> int:
 
 
 def brief(argv: list[str]) -> int:
-    """fitdash brief: sync, then a macOS notification with today's recovery, sleep and session."""
+    """oomph brief: sync, then a macOS notification with today's recovery, sleep and session."""
     import brief as B
-    ap = argparse.ArgumentParser(prog="fitdash brief", description=B.__doc__,
+    ap = argparse.ArgumentParser(prog="oomph brief", description=B.__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--print", dest="print_only", action="store_true", help="print only, no notification")
     ap.add_argument("--no-sync", action="store_true")
@@ -2836,7 +2837,7 @@ SUBCOMMANDS = ("tag", "lift", "journal", "j", "brief", "web", "coach", "app", "p
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0].startswith("--") and argv[0][2:] in SUBCOMMANDS:
-        argv = [argv[0][2:]] + argv[1:]          # `fitdash --priorities …` works like `fitdash priorities …`
+        argv = [argv[0][2:]] + argv[1:]          # `oomph --priorities …` works like `oomph priorities …`
     if argv[:1] == ["tag"]:
         return tag(argv[1:])
     if argv[:1] == ["lift"]:
@@ -2862,7 +2863,7 @@ def main(argv=None) -> int:
             print(PR.__doc__)
             return 0
         return PR.cli(argv[1:], D.data_home(), datetime.now(D.NY), sys.stdin.isatty() and sys.stdout.isatty())
-    ap = argparse.ArgumentParser(prog="fitdash", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="oomph", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--section", choices=SECTIONS)
     ap.add_argument("--period", choices=("day", "week", "month"), default="day")
     ap.add_argument("--days", type=int, help="trend window in days (14-90; default 28, or 56 for one --section)")
@@ -2872,10 +2873,10 @@ def main(argv=None) -> int:
     ap.add_argument("--no-color", action="store_true")
     ap.add_argument("--json", action="store_true", help="print the computed model instead of charts")
     ap.add_argument("--html", nargs="?", const="", metavar="PATH",
-                    help="write the dashboard as a phone-friendly web page (default ~/.fitbit-mcp/web/index.html)")
+                    help="write the dashboard as a phone-friendly web page (default ~/.oomph/web/index.html)")
     ap.add_argument("--sync", action="store_true", help="sync from Google first, even if the data is fresh")
     ap.add_argument("--no-sync", action="store_true",
-                    help="don't sync; by default fitdash syncs first when run in a terminal and the last sync is "
+                    help="don't sync; by default oomph syncs first when run in a terminal and the last sync is "
                          "over {:.0f} min old".format(SYNC_MAX_AGE_MIN))
     ap.add_argument("--sort", choices=("default", "freshness"), default="default",
                     help="muscle freshness cards: least-recovered first with 'freshness'")

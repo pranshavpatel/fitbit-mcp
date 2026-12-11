@@ -14,8 +14,8 @@ import pytest
 from conftest import seed_token
 from fakes import FakeResponse, FakeTokenServer
 
-from fitbit_mcp import oauth
-from fitbit_mcp.oauth import AuthError, AuthRequired, OAuthSession, TokenStore
+from oomph import oauth
+from oomph.oauth import AuthError, AuthRequired, OAuthSession, TokenStore
 
 
 def test_pkce_verifier_and_challenge():
@@ -153,7 +153,7 @@ def test_google_refresh_keeps_refresh_token_when_not_rotated(settings, http):
 
 
 def test_fitbit_api_refused_after_shutdown(settings, http, monkeypatch):
-    monkeypatch.setenv("FITBIT_MCP_TODAY", "2026-10-30")
+    monkeypatch.setenv("OOMPH_TODAY", "2026-10-30")
     with pytest.raises(AuthError, match="turned off"):
         oauth.run_login(settings, "fitbit", ["activity"], cancel=threading.Event(), report=lambda _: None,
                         open_browser=lambda url: True, http=http, timeout=1)
@@ -162,7 +162,7 @@ def test_fitbit_api_refused_after_shutdown(settings, http, monkeypatch):
 def test_redact_removes_tokens_from_messages():
     text = oauth.provider_error(FakeResponse(400, {"error": "invalid_grant"}))
     assert text == "invalid_grant"
-    from fitbit_mcp.util import redact
+    from oomph.util import redact
     message = redact("Authorization: Bearer abc.def refresh_token=xyz&code=123 client_secret: s3cr3t")
     for secret in ("abc.def", "xyz", "123", "s3cr3t"):
         assert secret not in message
@@ -227,7 +227,7 @@ def test_client_secret_defaults_to_ghealth_dir(settings):
 
 
 def test_rollup_is_the_only_post_the_api_client_allows(settings, http):
-    from fitbit_mcp.client import ApiClient, ApiError
+    from oomph.client import ApiClient, ApiError
     seed_token(settings, "google", "x")
     client = ApiClient(OAuthSession(settings, "google", http=http), waiter=lambda s, r: None, http=http)
     with pytest.raises(ApiError):

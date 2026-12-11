@@ -3,7 +3,6 @@ rate-limit and back-off waits go through a cancellable `waiter` supplied by the 
 so MCP calls never block and cancellation takes effect during long waits."""
 from __future__ import annotations
 
-import os
 import threading
 import time
 from email.utils import parsedate_to_datetime
@@ -13,6 +12,7 @@ from urllib.parse import urlsplit
 import requests
 
 from . import catalog
+from .config import env
 from .oauth import AuthError, OAuthSession, provider_error
 
 
@@ -75,7 +75,7 @@ class ApiClient:
         self.provider = session.provider
         self.base = session.base
         # Politeness gap between requests (health-coach-app uses 0.2 s for Google).
-        self.min_interval = float(os.environ.get("FITBIT_MCP_MIN_REQUEST_INTERVAL", "0.2")) \
+        self.min_interval = float(env("MIN_REQUEST_INTERVAL", "0.2")) \
             if self.provider == "google" else 0.0
         self._last_request = 0.0
 

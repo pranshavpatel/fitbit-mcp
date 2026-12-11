@@ -12,8 +12,8 @@ from datetime import date, timedelta
 import pytest
 from fakes import FakeFitbit, FakeGoogle, FakeResponse, g_daily_rhr, g_exercise, g_hr, g_sleep, g_weight
 
-from fitbit_mcp import queries, server
-from fitbit_mcp.server import ToolError, _connect, _start_import, _sync
+from oomph import queries, server
+from oomph.server import ToolError, _connect, _start_import, _sync
 
 START = date(2026, 9, 20)   # synthetic memberSince
 TODAY = date(2026, 10, 7)
@@ -150,7 +150,7 @@ def test_cancel_during_rate_limit_wait_and_resume(make_app, fitbit_tokens, fitbi
     assert done >= 2
     steps_calls = len(http.gets("/activities/steps/"))
     state["limited"] = False
-    from fitbit_mcp import client as cm
+    from oomph import client as cm
     cm._NOT_BEFORE.clear()
     job = app.jobs.wait_for(app.jobs.resume(view["job_id"])["id"], timeout=20)
     assert job["status"] == "succeeded"
@@ -175,7 +175,7 @@ def test_restart_recovery_resumes_without_refetching(make_app, fitbit_tokens, fi
     first = make_app()
     view = _start_import(first, "fitbit", "2026-10-01", "2026-10-07", ["activity"], False)
     assert gate.wait(10)
-    time.sleep(1.5)                                                  # > FITBIT_MCP_JOB_STALE_SECONDS in tests
+    time.sleep(1.5)                                                  # > OOMPH_JOB_STALE_SECONDS in tests
     assert first.jobs.get(view["job_id"])["status"] == "running"     # the "process" died here
     second = make_app()                                              # restart: new server, same database
     job = second.jobs.get(view["job_id"])
@@ -260,7 +260,7 @@ def test_google_sync_restatement_dedup_and_deletions(make_app, google_tokens, ht
 
 
 def test_google_filters_match_health_coach_formats(make_app, google_tokens, http, monkeypatch):
-    monkeypatch.setenv("FITBIT_MCP_TZ", "America/New_York")
+    monkeypatch.setenv("OOMPH_TZ", "America/New_York")
     api = FakeGoogle(http, google_points(), page_size_cap=10, rollups=google_rollups())
     app = make_app()
     job = run(app, _start_import(app, "google", "2026-10-02", "2026-10-03", ["sleep", "body", "heart"], False))
@@ -307,8 +307,8 @@ def test_fitbit_connect_end_to_end_reports_success_only_after_verification(make_
 
 
 def test_disconnect_requires_confirmation_before_revoking_and_keeps_data(make_app, fitbit_tokens, fitbit_api, http):
-    from fitbit_mcp.oauth import TokenStore
-    from fitbit_mcp.server import _disconnect
+    from oomph.oauth import TokenStore
+    from oomph.server import _disconnect
     app = make_app()
     run(app, _start_import(app, "fitbit", "2026-10-01", "2026-10-07", ["activity"], False))
     http.on_post("oauth2/revoke", lambda url, data, auth: FakeResponse(200, {}))
@@ -326,7 +326,7 @@ def test_disconnect_requires_confirmation_before_revoking_and_keeps_data(make_ap
 
 
 def test_input_validation_for_imports(make_app, fitbit_tokens):
-    from fitbit_mcp.server import ToolError
+    from oomph.server import ToolError
     app = make_app()
     for args in [("fitbit", "2026-10-05", "2026-10-01", None, False), ("fitbit", None, "2026-12-01", None, False),
                  ("fitbit", None, None, ["reproductive_health"], False), ("google", None, None, None, True)]:
@@ -339,7 +339,7 @@ def test_input_validation_for_imports(make_app, fitbit_tokens):
 def test_connect_reuses_ghealth_cli_credentials_without_browser(make_app, http, settings):
     from fakes import FakeTokenServer
     from test_auth import write_cli_credentials
-    from fitbit_mcp import catalog
+    from oomph import catalog
     server = FakeTokenServer(http, "google", scope=catalog.google_scope("sleep"))
     server.valid_refresh.add("cli-refresh-1")
     write_cli_credentials(settings, "cli-refresh-1")
@@ -397,7 +397,7 @@ def all_type_points():
 
 def test_all_documented_google_types_import_by_default(make_app, http, settings):
     from fakes import FakeTokenServer
-    from fitbit_mcp import catalog
+    from oomph import catalog
     scope = " ".join(catalog.GOOGLE_SCOPES)          # every read-only permission granted
     server = FakeTokenServer(http, "google", scope=scope)
     from conftest import seed_token
@@ -499,7 +499,7 @@ def test_surviving_server_takes_over_a_job_whose_process_died(make_app, fitbit_t
     first = make_app()
     view = _start_import(first, "fitbit", "2026-10-01", "2026-10-07", ["activity"], False)
     assert gate.wait(10)
-    monkeypatch.setenv("FITBIT_MCP_AUTO_RESUME", "1")
+    monkeypatch.setenv("OOMPH_AUTO_RESUME", "1")
     second = make_app()                   # already running elsewhere; its heartbeat loop notices the dead owner
     steps_calls = len(http.gets("/activities/steps/"))
     job = second.jobs.wait_for(view["job_id"], statuses=("succeeded",), timeout=20)
@@ -510,7 +510,7 @@ def test_surviving_server_takes_over_a_job_whose_process_died(make_app, fitbit_t
 
 
 def test_catalog_rows_from_an_older_version_are_hidden_not_deleted(make_app, settings):
-    from fitbit_mcp.parsers.base import Rec
+    from oomph.parsers.base import Rec
     app = make_app()
     app.store.upsert("google", "t", [Rec(category="nutrition", metric="entry", granularity="daily", record_key="60751",
                                          value_text="Chocolates / Catalog Brand",

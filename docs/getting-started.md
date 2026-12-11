@@ -9,7 +9,7 @@ history (usually a few minutes).
   else is cross-platform.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/): `brew install uv` or
   `curl -LsSf https://astral.sh/uv/install.sh | sh`. It installs a suitable Python by itself.
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) to drive the MCP server. `fitdash` itself
+- [Claude Code](https://docs.claude.com/en/docs/claude-code) to drive the MCP server. `oomph` itself
   doesn't need Claude, except for the AI coach notes.
 - Data access through one of these routes (details in
   [mcp-server.md §1](mcp-server.md#1-which-route-can-you-use)):
@@ -22,25 +22,25 @@ history (usually a few minutes).
 ## 2. Install
 
 ```sh
-git clone https://github.com/pranshavpatel/fitbit-mcp.git
-cd fitbit-mcp
+git clone https://github.com/pranshavpatel/oomph.git
+cd oomph
 uv sync                       # the server's virtual environment, from uv.lock
 uv run pytest                 # optional: 76 offline tests
-sh bin/install-fitdash.sh     # installs ~/.local/bin/fitdash (re-run if you move the folder)
+sh bin/install-oomph.sh     # installs ~/.local/bin/oomph (re-run if you move the folder)
 ```
 
 If `~/.local/bin` isn't on your `PATH`, the installer tells you what to add to `~/.zshrc`.
 
 ## 3. Your data home
 
-Everything personal lives outside the repo, in `~/.fitbit-mcp` (override with `FITBIT_MCP_HOME`):
+Everything personal lives outside the repo, in `~/.oomph` (override with `OOMPH_HOME`):
 
 ```text
-~/.fitbit-mcp/
-  fitbit.sqlite3             the database the server imports into and fitdash reads
+~/.oomph/
+  fitbit.sqlite3             the database the server imports into and oomph reads
   config.json                server settings (copy config.example.json)
   credentials/               OAuth tokens (never shared, never committed)
-  coaching/stats.json        fitdash settings: goals, split, habits, timezone, …
+  coaching/stats.json        oomph settings: goals, split, habits, timezone, …
   coaching/profile.md        optional: your goals in your own words, read by the coach
   coaching/notes.json        coach notes
   lift_log.json, journal.json, training_log.json
@@ -48,26 +48,29 @@ Everything personal lives outside the repo, in `~/.fitbit-mcp` (override with `F
 ```
 
 ```sh
-mkdir -p ~/.fitbit-mcp/coaching && chmod 700 ~/.fitbit-mcp
-cp config.example.json ~/.fitbit-mcp/config.json
+mkdir -p ~/.oomph/coaching && chmod 700 ~/.oomph
+cp config.example.json ~/.oomph/config.json
 ```
+
+Upgrading from `fitbit-mcp`? Skip this step: your existing `~/.fitbit-mcp` keeps being used in place, so
+read `~/.fitbit-mcp` wherever this guide says `~/.oomph` (see [Upgrading](../README.md#upgrading-from-fitbit-mcp)).
 
 ## 4. Connect and import
 
-1. Run `claude` in the repo folder and approve the **fitbit-local** project MCP server. `/mcp` should
+1. Run `claude` in the repo folder and approve the **oomph** project MCP server. `/mcp` should
    list 13 tools.
 2. Say **"Connect my Google Health account"** (or Fitbit, or "Import my Takeout from ~/Downloads/…").
    Credentials setup for each route is in [mcp-server.md §3](mcp-server.md#3-configure-a-provider-credentials-stay-outside-the-repo).
 3. Say **"Import all my history"**. It runs as a background job, and you can ask "how's the import going?".
-4. Later, "sync new data" brings it up to date. `fitdash` also syncs by itself when the data is over
+4. Later, "sync new data" brings it up to date. `oomph` also syncs by itself when the data is over
    30 minutes old.
 
 Google Cloud consent screens in *Testing* mode expire refresh tokens after 7 days. When syncing stops,
 run `ghealth auth login` (CLI route) or say "connect Google with the browser" again.
 
-## 5. Personalize fitdash
+## 5. Personalize Oomph
 
-Create `~/.fitbit-mcp/coaching/stats.json`. Every key is optional:
+Create `~/.oomph/coaching/stats.json`. Every key is optional:
 
 ```json
 {
@@ -92,7 +95,7 @@ Create `~/.fitbit-mcp/coaching/stats.json`. Every key is optional:
 
 | Key | Meaning |
 | --- | --- |
-| `timezone` | IANA zone for every date and clock time. Default: `$FITDASH_TZ`, then this key, then your computer's zone. |
+| `timezone` | IANA zone for every date and clock time. Default: `$OOMPH_TZ`, then this key, then your computer's zone. |
 | `bedtime_goal`, `wake_anchor` | Drive tonight's "asleep by" time and the bed & wake chart. |
 | `sleep_need` | Your base sleep need. Leave it out to learn it from your nights (see [scores.md](scores.md#sleep)). |
 | `split`, `split_anchor` | Your lifting rotation. The anchor is one session you know, and later lifts follow the queue. |
@@ -107,22 +110,22 @@ coach reads it.
 ## 6. Use it
 
 ```sh
-fitdash                       # the whole dashboard
-fitdash --section today       # just the summary
-fitdash lift bench 3x8@60     # log a lift
-fitdash journal               # answer today's habits
+oomph                       # the whole dashboard
+oomph --section today       # just the summary
+oomph lift bench 3x8@60     # log a lift
+oomph journal               # answer today's habits
 ```
 
-Next: [the fitdash reference](fitdash.md) · [coach, brief & phone page](automation.md) ·
+Next: [the Oomph reference](oomph.md) · [coach, brief & phone page](automation.md) ·
 [how the scores work](scores.md).
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| `fitdash` says "No data to show" | Connect and import first; check `~/.fitbit-mcp/fitbit.sqlite3` exists. |
+| `oomph` says "No data to show" | Connect and import first; check `~/.oomph/fitbit.sqlite3` exists. |
 | "sync skipped: … token expired" | `ghealth auth login`, or reconnect with the browser in Claude Code. |
-| Times are off by hours | Set `"timezone"` in `stats.json` or `FITDASH_TZ`. |
+| Times are off by hours | Set `"timezone"` in `stats.json` or `OOMPH_TZ`. |
 | Recovery shows "—" | Needs overnight HRV and resting HR, which need the band worn overnight. |
 | `Operation not permitted` over SSH (macOS) | The repo is in Desktop/Documents/Downloads. Give `/usr/libexec/sshd-keygen-wrapper` Full Disk Access, or clone somewhere else. |
 | Coach notes are marked "auto" | The `claude` CLI wasn't found or failed. See [automation.md](automation.md#coach-notes). |

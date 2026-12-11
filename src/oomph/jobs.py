@@ -7,7 +7,7 @@ desktop app each start one, and a client may start two at once). So:
 * every job records the process that owns it and a heartbeat that only that process's
   live worker refreshes;
 * a job whose owner stopped heart-beating is detected by any other running server (or the
-  next one to start), marked interrupted, and - unless FITBIT_MCP_AUTO_RESUME=0 - resumed
+  next one to start), marked interrupted, and - unless OOMPH_AUTO_RESUME=0 - resumed
   there; resuming skips every request already completed;
 * claiming a job is an atomic status transition, so two processes never run the same job;
 * cancellation is stored in the database and polled by the worker, so cancel_job works no
@@ -26,6 +26,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping
 
+from .config import env
 from .client import NetworkError, RateLimitExhausted
 from .oauth import AuthError, AuthRequired, Cancelled
 from .store import Store
@@ -37,7 +38,7 @@ FINAL = ("succeeded", "partial", "failed", "cancelled", "interrupted")
 
 def _env_float(name: str, default: float) -> float:
     try:
-        return float(os.environ.get(name, default))
+        return float(env(name) or default)
     except ValueError:
         return default
 
@@ -122,9 +123,9 @@ class JobManager:
     def __init__(self, store: Store, runners: Mapping[str, Runner]):
         self.store, self.runners = store, runners
         self.owner = "{}:{}:{}".format(socket.gethostname(), os.getpid(), uuid.uuid4().hex[:8])
-        self.heartbeat_seconds = _env_float("FITBIT_MCP_JOB_HEARTBEAT_SECONDS", 15.0)
-        self.stale_seconds = _env_float("FITBIT_MCP_JOB_STALE_SECONDS", 90.0)
-        self.auto_resume = os.environ.get("FITBIT_MCP_AUTO_RESUME", "1") != "0"
+        self.heartbeat_seconds = _env_float("JOB_HEARTBEAT_SECONDS", 15.0)
+        self.stale_seconds = _env_float("JOB_STALE_SECONDS", 90.0)
+        self.auto_resume = env("AUTO_RESUME", "1") != "0"
         self._lanes: dict[str, queue.Queue] = {}
         self._threads: dict[str, threading.Thread] = {}
         self._cancel: dict[str, threading.Event] = {}

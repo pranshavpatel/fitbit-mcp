@@ -25,7 +25,7 @@ def _history(today_asleep, today_end):
 def test_flags_a_short_night_that_ended_early():
     nights, asleep = _history(176, "T04:32:00")                         # this morning: 2h56 ending 4:32
     note = D._night_sync_note(nights, asleep, DAY, MORNING, True)
-    assert note["kind"] == "partial" and "2h56" in note["text"] and "fitdash --sync" in note["text"]
+    assert note["kind"] == "partial" and "2h56" in note["text"] and "oomph --sync" in note["text"]
 
 
 def test_no_flag_for_a_normal_or_late_ending_night():

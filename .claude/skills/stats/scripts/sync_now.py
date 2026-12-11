@@ -1,6 +1,6 @@
-"""Run one incremental Google Health sync and wait for it, for `fitdash`'s auto-refresh.
+"""Run one incremental Google Health sync and wait for it, for `oomph`'s auto-refresh.
 
-Runs inside the fitbit-mcp project environment (it imports the `fitbit_mcp` package), so it reuses
+Runs inside the oomph project environment (it imports the `oomph` package), so it reuses
 the exact code path of the MCP `sync_data` tool: the same stored credentials, read-only (GET-only)
 API access and job bookkeeping. Progress and the outcome go to stderr; nothing is printed to stdout.
 
@@ -20,9 +20,10 @@ import time
 
 # Don't let this short-lived process pick up interrupted imports left by a stopped server: a quick
 # refresh must never turn into a long background import.
-os.environ.setdefault("FITBIT_MCP_AUTO_RESUME", "0")
+if not (os.environ.get("OOMPH_AUTO_RESUME") or os.environ.get("FITBIT_MCP_AUTO_RESUME")):
+    os.environ["OOMPH_AUTO_RESUME"] = "0"
 
-from fitbit_mcp import server  # noqa: E402
+from oomph import server  # noqa: E402
 
 FINAL = ("succeeded", "partial", "failed", "cancelled", "interrupted")
 
@@ -62,7 +63,7 @@ def main() -> int:
 
     try:
         app = server.build_app()
-    except Exception as exc:  # noqa: BLE001 - report, never crash fitdash
+    except Exception as exc:  # noqa: BLE001 - report, never crash oomph
         say("  sync skipped: {}".format(exc))
         return 2
     try:
@@ -70,7 +71,7 @@ def main() -> int:
         if running:
             say("  a sync is already running; waiting for it…")
             job = wait(app, running[0]["id"], args.timeout)
-            # that sync may not have fetched whole-day heart rate; report failure so fitdash doesn't
+            # that sync may not have fetched whole-day heart rate; report failure so oomph doesn't
             # mark the hourly fetch done, and the next render asks again
             if args.full_heart_rate and not (running[0].get("params") or {}).get("full_heart_rate") \
                     and job.get("status") in ("succeeded", "partial"):

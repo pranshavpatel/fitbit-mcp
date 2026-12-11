@@ -3,12 +3,12 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""How close is fitdash's Recovery formula to WHOOP's, on a WHOOP user's own inputs?
+"""How close is oomph's Recovery formula to WHOOP's, on a WHOOP user's own inputs?
 
-    uv run --script validate_whoop.py ~/.fitbit-mcp/whoop/<export>/physiological_cycles.csv
+    uv run --script validate_whoop.py ~/.oomph/whoop/<export>/physiological_cycles.csv
 
 Takes a WHOOP data export (Account -> Data export) and, for every cycle with 7+ earlier cycles,
-feeds WHOOP's own overnight HRV, resting HR, sleep performance and respiratory rate into fitdash's
+feeds WHOOP's own overnight HRV, resting HR, sleep performance and respiratory rate into oomph's
 `scores.recovery` with the same 28-day baselines the dashboard uses. Comparing against WHOOP's
 Recovery on identical inputs isolates the formula from sensor differences (Fitbit vs WHOOP strap).
 
@@ -49,7 +49,7 @@ def load(path: Path) -> list[dict]:
 
 
 def raw_x(rows: list[dict], i: int) -> float | None:
-    """fitdash's pre-logistic recovery total for cycle i, or None without enough baseline. The
+    """oomph's pre-logistic recovery total for cycle i, or None without enough baseline. The
     baseline is the cycles of the previous 28 calendar days, like the dashboard's."""
     day = date.fromisoformat(rows[i]["start"][:10])
     lo, hi = (day - timedelta(days=BASELINE_DAYS)).isoformat(), (day - timedelta(days=1)).isoformat()

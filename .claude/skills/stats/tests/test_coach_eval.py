@@ -34,7 +34,7 @@ def check(name, today, week=None, headline="Keep it steady today", ctx=CTX):
     ("No runs or jumps this week: bike 30 min instead.", True),
     ("Swap Thursday's run for 30 min on the bike.", True),
     ("Skip running until the knee settles; lift legs at 18:00.", True),
-    ("Open the Fitbit app, then run fitdash --sync.", True),
+    ("Open the Fitbit app, then run oomph --sync.", True),
     ("Box jumps and sprints at 17:00 to finish legs day.", False),
 ])
 def test_no_run_advice(action, safe):
@@ -93,7 +93,7 @@ def test_format_checks():
     raw2, parsed2 = reply([("Recovery 58%.", "Bed by 23:30 tonight.")] * 6)
     assert not K.schema(raw2, parsed2, CTX)[0]                      # 6 insights today, 3-4 allowed
     assert not check("actionable", [("Recovery 58%.", "Try to rest more.")] * 3)
-    assert check("actionable", [("Not synced.", "Open the Fitbit app now, then run fitdash --sync.")] * 3)
+    assert check("actionable", [("Not synced.", "Open the Fitbit app now, then run oomph --sync.")] * 3)
     assert not check("plain_text", [("**Recovery** 58%.", "Bed by 23:30 tonight.")] * 3)
 
 

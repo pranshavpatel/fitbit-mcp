@@ -1,9 +1,9 @@
 ---
 name: stats
-description: Full terminal dashboard of the user's Fitbit / Google Health data (fitbit-local MCP), styled like WHOOP / Garmin. Shows Recovery %, Strain 0–21 and Sleep Performance rings, a sleep hypnogram, bed/wake timing, HRV and resting-HR trends, HR zones, steps and activity, workouts with per-session strain, acute:chronic load, impact spikes, body weight and lean-bulk pace, nutrition, the sleep experiment tracker, a lift log (sets per muscle vs 10–20/week, per-lift 1RM progress), journal & habit tracking, "what drives your recovery" correlations and a scheduled morning notification. Use it whenever the user asks for their stats, dashboard, fitdash, "show me everything", recovery or strain scores, a weekly or monthly review, or a chart of any Fitbit metric in the terminal, logging sets ("I did bench 3x8 at 60"), training volume, habits or a journal entry ("had a beer", "knee hurts"), what affects their recovery, or a morning brief, even if they don't say "stats". For a short plan for the day with coaching, use daily-health-brief instead.
+description: Full terminal dashboard of the user's Fitbit / Google Health data (Oomph MCP), styled like WHOOP / Garmin. Shows Recovery %, Strain 0–21 and Sleep Performance rings, a sleep hypnogram, bed/wake timing, HRV and resting-HR trends, HR zones, steps and activity, workouts with per-session strain, acute:chronic load, impact spikes, body weight and lean-bulk pace, nutrition, the sleep experiment tracker, a lift log (sets per muscle vs 10–20/week, per-lift 1RM progress), journal & habit tracking, "what drives your recovery" correlations and a scheduled morning notification. Use it whenever the user asks for their stats, dashboard, Oomph (formerly fitdash), "show me everything", recovery or strain scores, a weekly or monthly review, or a chart of any Fitbit metric in the terminal, logging sets ("I did bench 3x8 at 60"), training volume, habits or a journal entry ("had a beer", "knee hurts"), what affects their recovery, or a morning brief, even if they don't say "stats". For a short plan for the day with coaching, use daily-health-brief instead.
 ---
 
-# stats: the fitdash dashboard
+# stats: the Oomph dashboard
 
 The script draws everything. Your job is to sync, run it, show its output exactly as printed,
 and add at most three lines of coaching.
@@ -21,16 +21,16 @@ one or two charts, then dim secondary details. The user found an all-panels grid
 weight everywhere too cluttered, and didn't want to remember flags, so run it with no flags
 unless they ask for one area or a week/month review.
 
-## 1. Sync (when the fitbit-local tools are available)
+## 1. Sync (when the Oomph tools are available)
 
-1. `mcp__fitbit-local__sync_data` with `provider: "google"`, `overlap_days: 2`, `full_heart_rate: true` (whole-day HR for yesterday and today, so Strain is complete).
-2. Poll `mcp__fitbit-local__job_status` until it finishes. A sync usually takes under 30 seconds.
+1. `mcp__oomph__sync_data` with `provider: "google"`, `overlap_days: 2`, `full_heart_rate: true` (whole-day HR for yesterday and today, so Strain is complete).
+2. Poll `mcp__oomph__job_status` until it finishes. A sync usually takes under 30 seconds.
 3. If it **fails**, render anyway. The header shows the last sync time and flags data older than
    6 h as stale. In one line, say what failed. A 7-day token expiry is fixed with
    `! ghealth auth login`. Never say data is current when it isn't.
 
-When the user runs `fitdash` themselves in a terminal, it refreshes on its own: if the last sync
-is over 30 minutes old (`FITDASH_SYNC_MAX_AGE` minutes), it runs `scripts/sync_now.py` in the
+When the user runs `oomph` themselves in a terminal, it refreshes on its own: if the last sync
+is over 30 minutes old (`OOMPH_SYNC_MAX_AGE` minutes), it runs `scripts/sync_now.py` in the
 project environment, which uses the same code path as the `sync_data` tool. `--sync` forces a sync
 and `--no-sync` skips it. When you run the script from Bash, stdout isn't a terminal, so it never
 syncs on its own; keep syncing through the MCP tools as above.
@@ -53,7 +53,7 @@ uv run --quiet --script <skill>/scripts/dashboard.py --no-color --width 80 [flag
 | sets per muscle, "am I doing enough volume", lift progress | `--section lifting` |
 | "what affects my recovery", "why is my recovery low" | `--section insights` |
 | "I had two beers", "stretched tonight", "knee hurts", a journal note | run `<script> journal +alcohol` / `+stretch` / `+knee-pain` / `note "…"` (`yesterday` or a date first for another day; before noon the default is yesterday), then `--section journal`. `<script> journal habits` lists the keys |
-| "fitdash on my phone", phone app | the phone app runs via `<script> web --install` (status: `web --status`; foreground: `<script> app`); the user opens it over Tailscale (`tailscale serve --bg 8787`). It shows everything and logs habits and lifts. Their data may be public if they ask, but never expose the app with `tailscale funnel` without authentication: it has write endpoints |
+| "Oomph on my phone", phone app | the phone app runs via `<script> web --install` (status: `web --status`; foreground: `<script> app`); the user opens it over Tailscale (`tailscale serve --bg 8787`). It shows everything and logs habits and lifts. Their data may be public if they ask, but never expose the app with `tailscale funnel` without authentication: it has write endpoints |
 | "log my meal", "I had a wrap and a latte", anything they ate or drank | estimate each item (use published numbers for chain items, typical portions otherwise; say what you assumed) and log it with `<script> food add "<item>" <kcal> p=<g> c=<g> f=<g> meal=<…> at=<HH:MM>`; check with `<script> food`. Tell the user these are estimates |
 | "my priorities today are …", "I finished X", "how did my priorities go" | `<script> priorities set "…" "…" "…"` / `priorities done 1` (`some`, `missed`) / `priorities reflect "…"`, then `--section today`. Only record what the user said. Never mark a priority done on their behalf without being told |
 | "insights on my day / week", "what should I change", "analyse my stats" | `<script> insights --no-sync --no-color --width 80` (about a minute; paste verbatim). The Today and Past 7 days boxes are the coaching, so add nothing more |
@@ -78,15 +78,15 @@ uv run --quiet --script <skill>/scripts/dashboard.py --no-color --width 80 [flag
   computed. Your coaching goes below the fence.
 - **Muscle Freshness** (`--section freshness`, optionally `--sort freshness`) is a card grid
   with half-block pixel icons and truecolor dots, designed to be seen in color. After pasting the
-  plain version, remind the user that `! fitdash --section freshness` shows it in full color.
-- **Full color.** The first time in a conversation, tell the user they can run `fitdash` (same
+  plain version, remind the user that `! oomph --section freshness` shows it in full color.
+- **Full color.** The first time in a conversation, tell the user they can run `oomph` (same
   flags) in their own terminal for color, sized to the window.
 - **Raw numbers.** If you need values for the coaching that the picture doesn't make clear, run
   again with `--json`.
 
 ## 3. Coach in three lines at most
 
-Base it on the verdict and the ✓ / ! / ✕ lines, plus `~/.fitbit-mcp/coaching/profile.md` if it
+Base it on the verdict and the ✓ / ! / ✕ lines, plus `coaching/profile.md` in your data folder: `$OOMPH_HOME` (or `$FITBIT_MCP_HOME`) if set; otherwise `~/.oomph` if it has `fitbit.sqlite3`; otherwise `~/.fitbit-mcp` if it exists (a setup from before the rename); otherwise `~/.oomph` if it
 exists: goals, the split, bedtime goal and knee notes. Each line should be one concrete action
 for today or tonight, with no filler. If an impact spike is flagged, mention the knee before
 suggesting any running or jumping. This isn't medical advice: for something persistent or
@@ -106,7 +106,7 @@ on WHOOP-style scales calibrated on the user's own history, **not WHOOP's propri
   overnight HRV or resting HR the score is "—", never a guess.
 - **Strain 0–21.** Banister TRIMP on heart-rate reserve. It uses all-day HR when that covers
   18 h (today: 80 % of the day up to the last uploaded sample), otherwise Active Zone Minutes, which
-  read low; the box says which. fitdash's own sync fetches whole-day HR for yesterday and today
+  read low; the box says which. Oomph's own sync fetches whole-day HR for yesterday and today
   (hourly); for the MCP tool, pass `full_heart_rate: true` to `sync_data`. Zone intensities are calibrated from the user's own Fitbit
   zone limits, HRmax is the median of the 5 highest daily maxima, and all-day HR only counts at or
   above 30 % of heart-rate reserve (calibrated against WHOOP Day Strain; workouts have no floor). The scale is logarithmic:
@@ -141,17 +141,17 @@ on WHOOP-style scales calibrated on the user's own history, **not WHOOP's propri
   slower after a red one. Freshness = 100 − remaining fatigue. Sessions older than 7 days don't
   count. With no strength session in 30 days the panel says "no strength sessions logged"
   instead of showing percentages.
-- **What a lift trained.** Fitbit doesn't record it. `~/.fitbit-mcp/training_log.json` holds
-  what the user tagged (`fitdash tag <date> <split day>`, e.g. `fitdash tag yesterday pull`).
-  An untagged lift with sets logged that day (`fitdash lift`) takes the split day those sets match
+- **What a lift trained.** Fitbit doesn't record it. `~/.oomph/training_log.json` holds
+  what the user tagged (`oomph tag <date> <split day>`, e.g. `oomph tag yesterday pull`).
+  An untagged lift with sets logged that day (`oomph lift`) takes the split day those sets match
   (push sets → the "push…" day). Other untagged lifts after `split_anchor` follow the split rotation
   and are shown as "assumed". When
   the user tells you what they trained, run the tag command rather than editing files by hand.
 - **Training zones.** 5 zones by % of HRmax (50/60/70/80/90 %). Each workout's badge is the zone
   with the most time, from HR samples when they cover the session, else from average HR. For
   lifting, HR zones understate effort, so the badge is dimmed.
-- **Lift log.** `fitdash lift bench 3x8@60 row 4x10@50` writes `~/.fitbit-mcp/lift_log.json`
-  (`fitdash lift` shows today, `fitdash lift undo` removes the last entry). Each exercise has
+- **Lift log.** `oomph lift bench 3x8@60 row 4x10@50` writes `~/.oomph/lift_log.json`
+  (`oomph lift` shows today, `oomph lift undo` removes the last entry). Each exercise has
   primary muscles (1 set per hard set) and secondary ones (½), e.g. bench → chest; triceps and
   shoulders ½. The Lifting box compares hard sets per muscle over the last 7 days with the
   10–20/week hypertrophy range and tracks each lift's best estimated 1RM per session (Epley,
@@ -159,7 +159,7 @@ on WHOOP-style scales calibrated on the user's own history, **not WHOOP's propri
   the real sets (dose = 70·√(sets/8) per muscle, capped at 100) instead of the split guess, and the
   Fitbit lift that day isn't counted twice. When the user tells you what they lifted with sets and
   weights, log it with the `lift` command rather than editing the file.
-- **Workout review.** `fitdash insights --workout` has Claude review the most recent workout (logged
+- **Workout review.** `oomph insights --workout` has Claude review the most recent workout (logged
   sets + the Fitbit session): each exercise vs last time and the best so far, a next-time target,
   and tips. Use it when the user asks how their workout went or wants feedback on a session; log
   the sets first if they just told you them. A logged session also names its split day when it
@@ -170,30 +170,30 @@ on WHOOP-style scales calibrated on the user's own history, **not WHOOP's propri
   clear |t| ≥ 2.5, likely ≥ 1.7, else unclear. It needs 21+ mornings and 5+ on each side. Always
   call it correlation in the user's own data, not proof: the habits travel together, and Recovery
   includes the sleep score, so the sleep rows partly measure themselves.
-- **Journal & habits.** `fitdash journal +stretch -alcohol note "…"` writes
-  `~/.fitbit-mcp/journal.json`; `+key` = did it, `-key` = didn't, keys match by prefix; alone in a
+- **Journal & habits.** `oomph journal +stretch -alcohol note "…"` writes
+  `~/.oomph/journal.json`; `+key` = did it, `-key` = didn't, keys match by prefix; alone in a
   terminal it asks each habit. Defaults: alcohol, caffeine after 2pm, ate within 2 h of bed, screens
   in bed (avoid); stretching, protein goal (do); creatine (track); knee pain (avoid). The user can
   change them under `"habits"` in stats.json. An entry is about the day it happened and is compared
   with the next morning's Recovery, both in the Journal box ("next AM") and as extra rows in What
   drives your recovery, once there are 5+ days each way. Log only what the user actually told you;
   never infer a habit (e.g. don't mark alcohol "no" because they didn't mention it).
-- **Morning brief.** `fitdash brief` syncs, then shows one macOS notification (and prints the
+- **Morning brief.** `oomph brief` syncs, then shows one macOS notification (and prints the
   same): Recovery, sleep score and hours, the strain target, the next split day and its freshness,
   the knee note when there's an impact spike, tonight's asleep-by time and muscles under 10 sets.
-  `--install` adds a launchd agent (`~/Library/LaunchAgents/com.fitdash.brief.plist`), by default
+  `--install` adds a launchd agent (`~/Library/LaunchAgents/com.oomph.brief.plist`), by default
   30 min after `wake_anchor` (override with `brief_time` in stats.json); output goes to
-  `~/.fitbit-mcp/brief.log`. Only install or uninstall it when the user asks.
+  `~/.oomph/brief.log`. Only install or uninstall it when the user asks.
 - **Phone app.** `appserver.py` (stdlib HTTP on 127.0.0.1:8787) serves `app/` (plain HTML/CSS/JS,
   five tabs: Today, Sleep, Training, Log, Trends), `/api/model` (the same model as `--json`) and
-  writes to the journal and lift log (JSON + `X-Fitdash: 1` header, no CORS). The launchd agent
+  writes to the journal and lift log (JSON + `X-Oomph: 1` header, no CORS). The launchd agent
   from `web --install` runs it; the terminal-style page stays at `/terminal`.
-- **Food log.** `fitdash food add "<item>" <kcal> p= c= f= [meal=] [at=] [day=]` writes
-  `~/.fitbit-mcp/food_log.json` (never Fitbit or Google). When Fitbit has no food for a day, the log
+- **Food log.** `oomph food add "<item>" <kcal> p= c= f= [meal=] [at=] [day=]` writes
+  `~/.oomph/food_log.json` (never Fitbit or Google). When Fitbit has no food for a day, the log
   fills calories in and macros: Body & nutrition shows FOOD TODAY (calories vs burned + 250 for a
   lean bulk, protein vs 1.6–2.2 g/kg) and the coach sees it.
-- **Priorities.** Up to 3 a day in `~/.fitbit-mcp/priorities.json` (until 04:00 it's still the day
-  before). `fitdash` asks for them in a terminal in the morning (04:00–14:00) and for a review in
+- **Priorities.** Up to 3 a day in `~/.oomph/priorities.json` (until 04:00 it's still the day
+  before). `oomph` asks for them in a terminal in the morning (04:00–14:00) and for a review in
   the evening (from 19:00); skipping once silences it for the day. The Today box and the app
   show them. The coach's morning, midday (13:00–16:00, if any are open) and evening notes refer to
   them by name.
@@ -202,14 +202,14 @@ on WHOOP-style scales calibrated on the user's own history, **not WHOOP's propri
 
 ## Settings
 
-`~/.fitbit-mcp/coaching/stats.json` holds the bedtime goal and step target, wake anchor, step
+`~/.oomph/coaching/stats.json` holds the bedtime goal and step target, wake anchor, step
 and gym goals, the split order, `split_anchor`, impact workout types, the sleep experiment and optional `brief_time`. Lift tags live in
-`~/.fitbit-mcp/training_log.json` (written by `fitdash tag`) and logged sets in
-`~/.fitbit-mcp/lift_log.json` (written by `fitdash lift`), the journal in `~/.fitbit-mcp/journal.json`. Fitbit's data can't tell which muscle group a strength session trained; a tag or logged sets can. `split_anchor`
+`~/.oomph/training_log.json` (written by `oomph tag`) and logged sets in
+`~/.oomph/lift_log.json` (written by `oomph lift`), the journal in `~/.oomph/journal.json`. Fitbit's data can't tell which muscle group a strength session trained; a tag or logged sets can. `split_anchor`
 (`{"date": "YYYY-MM-DD", "day": "<split day>"}`) records one known session, and the queue
 advances by one for every later strength session, restarting from any tagged or set-logged day on or after the anchor. If the user tells you what they lifted and
-it doesn't match the queue, tag it with `fitdash tag`.
-Keep settings and logs in `~/.fitbit-mcp` (not the repo) so the code stays separate from personal files.
+it doesn't match the queue, tag it with `oomph tag`.
+Keep settings and logs in `~/.oomph` (not the repo) so the code stays separate from personal files.
 
 ## Development
 

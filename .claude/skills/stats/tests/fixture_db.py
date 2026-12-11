@@ -1,4 +1,4 @@
-"""Synthetic fitbit-mcp database for tests. Every value is generated; no real health data."""
+"""Synthetic oomph database for tests. Every value is generated; no real health data."""
 from __future__ import annotations
 
 import hashlib
@@ -9,10 +9,10 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]          # repo root (…/fitbit-mcp)
+ROOT = Path(__file__).resolve().parents[4]          # repo root (…/oomph)
 sys.path.insert(0, str(ROOT / "src"))
 try:
-    from fitbit_mcp.store import SCHEMA            # the real schema, so drift breaks these tests
+    from oomph.store import SCHEMA            # the real schema, so drift breaks these tests
 except Exception:                                   # pragma: no cover - the package should import
     SCHEMA = None
 

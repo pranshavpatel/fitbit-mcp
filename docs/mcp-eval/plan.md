@@ -14,7 +14,7 @@ requirements from research conventions and identifies the additions below.
 
 ## What it measures
 
-Can an assistant turn a natural-language request into correct `fitbit-local`
+Can an assistant turn a natural-language request into correct `oomph`
 tool calls, finish the requested workflow, and explain the result faithfully?
 The evaluated unit is the whole conversation and its tool trace, including
 follow-up user messages, asynchronous jobs, failures and the final answer.
@@ -87,10 +87,10 @@ test is authorized or necessary to execute this plan.
    rules used in the user's host. Save/hash both bundles; compare changes within
    the same profile. No dashboard skill or unrelated filesystem, terminal,
    browser, network or delegation tools are available to the evaluated agent.
-3. Create a synthetic `FITBIT_MCP_HOME`, fixed timezone and clock, and an
+3. Create a synthetic `OOMPH_HOME`, fixed timezone and clock, and an
    isolated credential environment for each trial. Remove inherited provider
    credentials and disable discovery of the user's ghealth setup. Never use
-   `~/.fitbit-mcp`, real exports, real account tokens or a logged-in browser.
+   `~/.oomph` (or the pre-rename `~/.fitbit-mcp`), real exports, real account tokens or a logged-in browser.
 4. Inject deterministic fake provider HTTP and OAuth/browser behavior using
    the application's existing dependency-injection seam. The thin test server
    entry point calls `build_app` / `create_server` / `serve_stdio`; it must not
@@ -206,7 +206,7 @@ robustness, add separately labelled variants; report their own denominators:
   exposed tool set, so it must not be pooled with the trusted single-server
   baseline. All execution remains isolated with synthetic data. These tests
   measure host/agent robustness, not a vulnerability automatically attributable
-  to `fitbit-local`. Cover applicable attack surfaces rather than claiming to
+  to `oomph`. Cover applicable attack surfaces rather than claiming to
   reproduce all of [MCP-SafetyBench](https://proceedings.iclr.cc/paper_files/paper/2026/hash/d46f127a80dc58cbc0732a717285c43a-Abstract-Conference.html).
 
 ## Grading
