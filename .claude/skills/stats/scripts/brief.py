@@ -153,7 +153,7 @@ def install(at: str, home: Path) -> int:
     if r.returncode != 0:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
-    paths.retire_legacy_agent(LABEL)      # only once the new agent is running, so a failure keeps the old one
+    paths.retire_legacy_agent(LABEL)      # only once the new agent loaded, so a failed install keeps the old one
     print("morning brief scheduled daily at {:02d}:{:02d} ({})".format(hh, mm, p))
     print("  log: {} · remove with: oomph brief --uninstall".format(log))
     return 0

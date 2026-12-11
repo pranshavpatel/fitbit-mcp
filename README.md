@@ -199,8 +199,9 @@ The project was renamed from `fitbit-mcp` (with the `fitdash` dashboard) to Oomp
 or deleted:
 
 - Your data folder `~/.fitbit-mcp` keeps being used in place until `~/.oomph` has a database of its
-  own, so an empty or partly set-up `~/.oomph` never hides your data. To switch for good, stop the
-  background agents and run `mv ~/.fitbit-mcp ~/.oomph`.
+  own, so an empty or partly set-up `~/.oomph` never hides your data. To switch for good while
+  `~/.oomph` doesn't exist yet, stop the background agents and run `mv ~/.fitbit-mcp ~/.oomph`
+  (if it does exist, move its files into `~/.fitbit-mcp` first, then remove it and move).
 - `FITBIT_MCP_*` and `FITDASH_*` environment variables still work; the `OOMPH_*` name wins when
   both are set.
 - `sh bin/install-oomph.sh` installs `oomph` and keeps `fitdash` as an alias. The `fitbit-mcp`

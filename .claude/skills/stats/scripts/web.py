@@ -124,6 +124,8 @@ def _oomph() -> list[str]:
 
 def _load(label: str, plist: dict) -> bool:
     domain = "gui/{}".format(os.getuid())
+    # Stop the pre-rename agent first: the old phone-app server holds the port the new one needs.
+    paths.retire_legacy_agent(label)
     subprocess.run(["launchctl", "bootout", domain + "/" + label], capture_output=True)
     p = _plist(label)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -133,7 +135,6 @@ def _load(label: str, plist: dict) -> bool:
     if r.returncode != 0:
         print("launchctl bootstrap {} failed: {}".format(label, r.stderr.strip()), file=sys.stderr)
         return False
-    paths.retire_legacy_agent(label)      # only once the new agent is running, so a failure keeps the old one
     return True
 
 

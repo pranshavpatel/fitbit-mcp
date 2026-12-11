@@ -52,7 +52,8 @@ mkdir -p ~/.oomph/coaching && chmod 700 ~/.oomph
 cp config.example.json ~/.oomph/config.json
 ```
 
-Upgrading from `fitbit-mcp`? Skip this step: your existing `~/.fitbit-mcp` keeps being used in place (see [Upgrading](../README.md#upgrading-from-fitbit-mcp)).
+Upgrading from `fitbit-mcp`? Skip this step: your existing `~/.fitbit-mcp` keeps being used in place, so
+read `~/.fitbit-mcp` wherever this guide says `~/.oomph` (see [Upgrading](../README.md#upgrading-from-fitbit-mcp)).
 
 ## 4. Connect and import
 

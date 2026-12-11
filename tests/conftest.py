@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,12 +23,12 @@ TODAY = "2026-10-07"
 
 @pytest.fixture(autouse=True)
 def _isolate(monkeypatch, tmp_path):
-    monkeypatch.setenv("OOMPH_TODAY", TODAY)
     for name in ("FITBIT_CLIENT_ID", "FITBIT_CLIENT_SECRET", "GOOGLE_CLIENT_SECRETS", "CLAUDE_PROJECT_DIR"):
         monkeypatch.delenv(name, raising=False)
-    for name in ("CONFIG", "GHEALTH_CREDENTIALS", "HISTORY_FLOOR", "HOME", "GHEALTH_DIR", "TZ"):
-        for prefix in ("OOMPH_", "FITBIT_MCP_"):         # the pre-rename names still apply, so clear both
-            monkeypatch.delenv(prefix + name, raising=False)
+    for name in list(os.environ):                    # the pre-rename names still apply, so clear both
+        if name.startswith(("OOMPH_", "FITBIT_MCP_", "FITDASH_")):
+            monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("OOMPH_TODAY", TODAY)
     monkeypatch.setenv("OOMPH_HOME", str(tmp_path / "home"))
     # Never touch a real ~/.config/ghealth during tests; use a synthetic, initially empty one.
     monkeypatch.setenv("OOMPH_GHEALTH_DIR", str(tmp_path / "ghealth"))

@@ -15,7 +15,7 @@ def env(name: str, default: str = "") -> str:
 def data_home() -> Path:
     """$OOMPH_HOME, else ~/.oomph; an existing ~/.fitbit-mcp is used in place (never moved) until
     ~/.oomph has a database of its own (the same rule as the server's config.default_home)."""
-    home = env("HOME")
+    home = os.environ.get("OOMPH_HOME") or os.environ.get("FITBIT_MCP_HOME")   # the server's names only
     if home:
         return Path(home).expanduser()
     new, old = Path("~/.oomph").expanduser(), Path("~/.fitbit-mcp").expanduser()

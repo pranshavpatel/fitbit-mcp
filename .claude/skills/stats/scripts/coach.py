@@ -1089,7 +1089,7 @@ def install(home: Path, oomph: list[str], path_env: str, every_min: int = 30) ->
     if r.returncode != 0:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
-    paths.retire_legacy_agent(LABEL)      # only once the new agent is running, so a failure keeps the old one
+    paths.retire_legacy_agent(LABEL)      # only once the new agent loaded, so a failed install keeps the old one
     print("coach checks every {} min for a due note (morning / after workouts / evening); log {}".format(every_min, log))
     if not claude_bin():
         print("  note: the `claude` CLI wasn't found, so notes will be rule-based until it is", file=sys.stderr)

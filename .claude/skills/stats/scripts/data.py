@@ -89,6 +89,7 @@ def load_config(home: Path | None = None) -> dict:
     cfg["coach_notes"] = CO.load(home or data_home())
     cfg["priorities_log"] = PR.load(home or data_home())
     cfg["food_log"] = F.load(home or data_home())
+    cfg["config_path"] = str(path)          # for hints that tell the user which file to edit
     return cfg
 
 
@@ -1308,7 +1309,8 @@ def _split_next(cfg: dict, workouts: list[dict]) -> dict:
         return {"next": None, "queue": [], "reason": "no split configured"}
     if not anchor.get("date") or anchor.get("day") not in split:
         return {"next": None, "queue": split,
-                "reason": "set split_anchor in {} (data can't tell muscle groups)".format(paths.data_home() / "coaching" / "stats.json")}
+                "reason": "set split_anchor in {} (data can't tell muscle groups)".format(
+                    cfg.get("config_path") or paths.data_home() / "coaching" / "stats.json")}
     done_after = [w for w in workouts if w["type"] == "STRENGTH_TRAINING" and w["date"] > anchor["date"]]
     # the day after the latest session with a known split day (tagged, named by its logged sets, or
     # following the rotation); a tag or a set log that breaks the rotation moves the queue with it

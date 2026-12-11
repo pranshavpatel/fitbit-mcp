@@ -86,7 +86,7 @@ uv run --quiet --script <skill>/scripts/dashboard.py --no-color --width 80 [flag
 
 ## 3. Coach in three lines at most
 
-Base it on the verdict and the ✓ / ! / ✕ lines, plus `coaching/profile.md` in your data folder (`~/.oomph`, or `~/.fitbit-mcp` on a setup from before the rename: use the one that has `fitbit.sqlite3`) if it
+Base it on the verdict and the ✓ / ! / ✕ lines, plus `coaching/profile.md` in your data folder: `$OOMPH_HOME` (or `$FITBIT_MCP_HOME`) if set; otherwise `~/.oomph` if it has `fitbit.sqlite3`; otherwise `~/.fitbit-mcp` if it exists (a setup from before the rename); otherwise `~/.oomph` if it
 exists: goals, the split, bedtime goal and knee notes. Each line should be one concrete action
 for today or tonight, with no filler. If an impact spike is flagged, mention the knee before
 suggesting any running or jumping. This isn't medical advice: for something persistent or
