@@ -909,6 +909,8 @@ EXERCISE_ALIASES = {
     "closegrip lat pulldown": "close grip lat pulldown", "single hand lat pulldown": "single arm lat pulldown",
     "single hand cable bicep curl": "single arm cable curl", "single arm cable bicep curl": "single arm cable curl",
     "single hand row": "single arm row", "bentover barbell row": "row",
+    "bench supported single arm lat pulldown": "single arm lat pulldown", "widearm cable row": "wide grip row",
+    "wide arm cable row": "wide grip row", "incline dumbbell curl": "incline curl",
     "pullup": "pull up", "pullups": "pull up", "chinup": "chin up", "chinups": "chin up",
     "pulldown": "lat pulldown", "lat pull": "lat pulldown", "rdl": "romanian deadlift", "dl": "deadlift",
     "back squat": "squat", "front squat": "squat", "lunges": "lunge",
