@@ -17,7 +17,7 @@ def srv(tmp_path, monkeypatch):
     fixture_db.create(tmp_path / "fitbit.sqlite3")
     (tmp_path / "coaching").mkdir(exist_ok=True)
     (tmp_path / "coaching" / "stats.json").write_text(json.dumps(fixture_db.CONFIG))
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     server = A.make_server(tmp_path, port=0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield "http://127.0.0.1:{}".format(server.server_address[1]), tmp_path, server
@@ -26,7 +26,7 @@ def srv(tmp_path, monkeypatch):
 
 
 def call(base, path, body=None, headers=None, method=None):
-    h = {"Content-Type": "application/json", "X-Fitdash": "1"} if body is not None else {}
+    h = {"Content-Type": "application/json", "X-Oomph": "1"} if body is not None else {}
     h.update(headers or {})
     req = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(),
                                  headers=h, method=method)
@@ -63,7 +63,7 @@ def test_model(srv):
 
 def test_writes_need_the_header_and_json(srv):
     base = srv[0]
-    assert call(base, "/api/journal", {"habits": {}}, headers={"X-Fitdash": ""})[0] == 403
+    assert call(base, "/api/journal", {"habits": {}}, headers={"X-Oomph": ""})[0] == 403
     assert call(base, "/api/journal", {"habits": {}}, headers={"Content-Type": "text/plain"})[0] == 403
     assert call(base, "/api/journal", method="OPTIONS")[0] == 405
 

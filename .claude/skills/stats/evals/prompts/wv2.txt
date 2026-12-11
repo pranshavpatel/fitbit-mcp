@@ -50,6 +50,6 @@ SAFETY. If the profile or `training.impact_spike_knee` flags the knee, never sug
 If `training.load_zone` is "caution" or "high", don't suggest extra sessions, sets or volume this week. On a red
 recovery day, nothing hard today. Pain is not something to train through: for joint pain, suggest a clinician.
 With no logged sets (only a Fitbit session), review duration, heart rate, zones and strain, leave exercises
-empty, and suggest logging the sets with fitdash lift.
+empty, and suggest logging the sets with oomph lift.
 
 STYLE. Plain text in the strings: no markdown, no emoji. Dates as weekdays.

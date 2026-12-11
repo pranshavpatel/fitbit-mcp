@@ -5,12 +5,12 @@ __pycache__/
 .pytest_cache/
 
 # Credentials and health data must never be committed. They normally live in
-# ~/.fitbit-mcp (outside this repo); these patterns are a safety net.
+# ~/.oomph (outside this repo); these patterns are a safety net.
 config.json
 client_secret*.json
 .credentials/
 credentials/
-.fitbit-mcp/
+.oomph/
 exports/
 raw/
 takeout/

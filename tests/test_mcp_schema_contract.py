@@ -12,7 +12,7 @@ from test_mcp_protocol import EXPECTED_TOOLS, server_env
 
 def test_discovered_schemas_results_and_invalid_arguments(tmp_path):
     async def scenario():
-        async with Client(StdioServerParameters(command=sys.executable, args=["-m", "fitbit_mcp.server"],
+        async with Client(StdioServerParameters(command=sys.executable, args=["-m", "oomph.server"],
                                                 env=server_env(tmp_path))) as client:
             discovered = await client.list_tools()
             assert not discovered.next_cursor

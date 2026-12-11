@@ -1,8 +1,8 @@
 # Phone app, coach notes and morning brief
 
 Optional background jobs. On macOS each is a per-user `launchd` agent in
-`~/Library/LaunchAgents/com.fitdash.*.plist`, installed and removed with one command, with logs in
-`~/.fitbit-mcp/*.log`. On Linux, run the same commands from cron or a systemd timer.
+`~/Library/LaunchAgents/com.oomph.*.plist`, installed and removed with one command, with logs in
+`~/.oomph/*.log`. On Linux, run the same commands from cron or a systemd timer.
 
 ## Coach notes
 
@@ -11,12 +11,12 @@ The Today box shows a **COACH** note under the verdict, written in the style of 
 ![Today box with a coach note](demo/today.svg)
 
 ```sh
-fitdash coach --install                         # check every 30 min for a due note
-fitdash coach run                               # write one now if due
-fitdash coach run --kind evening --force        # write one now regardless
-fitdash coach run --kind morning --dry-run      # print what would be sent and the reply; save nothing
-fitdash coach set note "Deload week."           # your own note
-fitdash coach show
+oomph coach --install                         # check every 30 min for a due note
+oomph coach run                               # write one now if due
+oomph coach run --kind evening --force        # write one now regardless
+oomph coach run --kind morning --dry-run      # print what would be sent and the reply; save nothing
+oomph coach set note "Deload week."           # your own note
+oomph coach show
 ```
 
 **When a note is due**
@@ -49,19 +49,19 @@ The summary goes to Anthropic each time, like anything you ask Claude. Leave out
 ## Daily priorities
 
 ```sh
-fitdash priorities                               # asks for today's top 3 (morning) or how they went (evening)
-fitdash priorities set "ship the report" "pull day" "call mom"
-fitdash priorities done 1 | some 2 | missed 3    # mark one
-fitdash priorities reflect "phone in the other room helped"
-fitdash priorities show [yesterday]
+oomph priorities                               # asks for today's top 3 (morning) or how they went (evening)
+oomph priorities set "ship the report" "pull day" "call mom"
+oomph priorities done 1 | some 2 | missed 3    # mark one
+oomph priorities reflect "phone in the other room helped"
+oomph priorities show [yesterday]
 ```
 
-- **Morning:** the first time you run `fitdash` in a terminal between 04:00 and 14:00 with no
+- **Morning:** the first time you run `oomph` in a terminal between 04:00 and 14:00 with no
   priorities set, it asks for up to three. Press Enter on the first one to skip, and it won't ask
   again that day.
 - **Evening:** from 19:00 (until 04:00) it asks how each one went: *done*, *some progress* or *not
   today*, plus what helped or got in the way.
-- **Turning it off:** `"priorities_prompt": false` in `stats.json`, or `FITDASH_NO_PROMPT=1`.
+- **Turning it off:** `"priorities_prompt": false` in `stats.json`, or `OOMPH_NO_PROMPT=1`.
 - **Where they show up:**
   - the Today box (● done · ◐ some · ✕ not today · ○ open) and the phone app's Today and Log tabs;
   - `--section journal`, which adds a 7-day record;
@@ -72,16 +72,16 @@ fitdash priorities show [yesterday]
     a time block.
   - The evening note asks how they went and turns anything missed into one small step for tomorrow.
 
-Stored in `~/.fitbit-mcp/priorities.json`.
+Stored in `~/.oomph/priorities.json`.
 
 ## Morning brief
 
 ```sh
-fitdash brief --install          # daily, 30 min after wake_anchor (or "brief_time" in stats.json)
-fitdash brief --install 07:45
-fitdash brief                    # now: sync, write the morning coach note if due, notify
-fitdash brief --print            # print instead of notifying
-fitdash brief --status | --uninstall
+oomph brief --install          # daily, 30 min after wake_anchor (or "brief_time" in stats.json)
+oomph brief --install 07:45
+oomph brief                    # now: sync, write the morning coach note if due, notify
+oomph brief --print            # print instead of notifying
+oomph brief --status | --uninstall
 ```
 
 The notification shows *Recovery · Sleep score · hours asleep* as the title. The body is the
@@ -93,9 +93,9 @@ Editor the first time.
 ## Phone app
 
 ```sh
-fitdash web --install            # run the app on 127.0.0.1:8787 in the background (+ keep /terminal fresh)
-fitdash app                      # or run it in the foreground
-fitdash web --status | --uninstall
+oomph web --install            # run the app on 127.0.0.1:8787 in the background (+ keep /terminal fresh)
+oomph app                      # or run it in the foreground
+oomph web --status | --uninstall
 ```
 
 | Today | Sleep | Training | Log | Trends |
@@ -109,7 +109,7 @@ fitdash web --status | --uninstall
 - **Training**: split queue, muscle freshness (least recovered first), hard sets per muscle vs
   10–20, 1RM progress, the last 7 days of workouts, training load and impact minutes.
 - **Log**: journal habits as *Done / Missed* and *Avoided / Slipped* buttons (tap again to clear),
-  a note, and a lift box that takes the same text as `fitdash lift` (`bench 3x8@60 row 4x10@50`),
+  a note, and a lift box that takes the same text as `oomph lift` (`bench 3x8@60 row 4x10@50`),
   with recent exercises as chips and an undo. Today or yesterday.
 - **Trends**: this week vs last, 28 days of recovery, HRV and resting HR against your normal
   range, strain, sleep, what drives your recovery, and weight.
@@ -119,11 +119,11 @@ switch tabs after logging. The old terminal-style page is still at `/terminal`.
 
 **How it works.** `appserver.py` is a small standard-library HTTP server. It serves the app (plain
 HTML/CSS/JS in `.claude/skills/stats/app`, no build step and no external requests), the model as
-JSON (`/api/model`, the same numbers as `fitdash --json`), and a few write endpoints for the
+JSON (`/api/model`, the same numbers as `oomph --json`), and a few write endpoints for the
 journal and lift log. It listens on **127.0.0.1 only**. Writes require a JSON body and an
-`X-Fitdash` header, which another website open on your phone can't send without a CORS preflight
+`X-Oomph` header, which another website open on your phone can't send without a CORS preflight
 that the server never approves. A strict Content-Security-Policy blocks inline scripts. Only your
-own logs in `~/.fitbit-mcp` are ever written; the Fitbit database is opened read-only.
+own logs in `~/.oomph` are ever written; the Fitbit database is opened read-only.
 
 **Opening it on your phone** with [Tailscale](https://tailscale.com) (free for personal use):
 
@@ -142,8 +142,8 @@ for network access.
 ## Removing everything
 
 ```sh
-fitdash coach --uninstall && fitdash brief --uninstall && fitdash web --uninstall
+oomph coach --uninstall && oomph brief --uninstall && oomph web --uninstall
 tailscale serve reset            # if you set it up
 ```
 
-Your data in `~/.fitbit-mcp` is left alone. Delete that folder to remove it.
+Your data in `~/.oomph` is left alone. Delete that folder to remove it.

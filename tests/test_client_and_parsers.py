@@ -5,10 +5,10 @@ import pytest
 from conftest import seed_token
 from fakes import FakeResponse, FakeTokenServer, g_sleep, g_steps, g_weight
 
-from fitbit_mcp.client import ApiClient, ApiError, RateLimitExhausted, checked_url, retry_delay
-from fitbit_mcp.oauth import OAuthSession
-from fitbit_mcp.parsers import fitbit as fp
-from fitbit_mcp.parsers import google as gp
+from oomph.client import ApiClient, ApiError, RateLimitExhausted, checked_url, retry_delay
+from oomph.oauth import OAuthSession
+from oomph.parsers import fitbit as fp
+from oomph.parsers import google as gp
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_rate_limit_waits_via_cancellable_waiter(api, http):
     client, waits = api
     responses = iter([FakeResponse(429, headers={"Retry-After": "2"}), FakeResponse(200, {"ok": 1})])
     http.on_get("y.json", lambda *a: next(responses))
-    import fitbit_mcp.client as cm
+    import oomph.client as cm
     original = cm.time.time
     clock = [original()]
     cm.time.time = lambda: clock[0]
@@ -186,7 +186,7 @@ def test_google_unrecognized_point_reported():
 
 def test_date_chunks_are_contiguous_inclusive_and_handle_leap_days():
     from datetime import date, timedelta
-    from fitbit_mcp.util import chunks, daterange, parse_date
+    from oomph.util import chunks, daterange, parse_date
     parts = list(chunks(date(2024, 1, 1), date(2024, 3, 31), 31))
     assert parts[0] == (date(2024, 3, 1), date(2024, 3, 31))          # newest first
     covered = sorted(d for s, e in parts for d in daterange(s, e))
@@ -203,7 +203,7 @@ def test_date_chunks_are_contiguous_inclusive_and_handle_leap_days():
 def test_registry_filters_match_health_coach_app_formats():
     from datetime import date
     from zoneinfo import ZoneInfo
-    from fitbit_mcp import google_registry as reg
+    from oomph import google_registry as reg
     tz = ZoneInfo("America/New_York")
     assert reg.build_filter(reg.SPECS["daily-heart-rate-variability"], date(2026, 8, 1), date(2026, 8, 14), tz) == \
         'daily_heart_rate_variability.date >= "2026-08-01" AND daily_heart_rate_variability.date < "2026-08-15"'

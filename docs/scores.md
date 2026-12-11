@@ -23,13 +23,13 @@ logistic curve, so every input exactly at baseline gives about 72 %. Respiratory
 not an input (WHOOP says the same of its Recovery); a big shift is flagged in Needs attention.
 
 The curve's centre is the one constant fitted to WHOOP itself: on 25 days of a WHOOP user's own
-inputs, fitdash ranked days almost exactly like WHOOP (r 0.97) but read ~21 points low every day.
+inputs, Oomph ranked days almost exactly like WHOOP (r 0.97) but read ~21 points low every day.
 Moving only the centre cut the average error from 21.4 to 7.0 points (8.2 out of sample, fitting
 only on earlier days) and lifted green/yellow/red agreement from 32 % to 84 % (73 % out of sample). One person is a small sample, so treat absolute numbers
 as estimates. The method and how to re-run it are in [validation.md](validation.md).
 
 **Resting HR is measured while asleep**, as WHOOP measures it: the lowest 30-minute average of
-per-minute heart rate during the main sleep, from the whole-day heart rate fitdash syncs. Fitbit's
+per-minute heart rate during the main sleep, from the whole-day heart rate Oomph syncs. Fitbit's
 daily resting HR also counts daytime rest and is smoothed across days, so it lags and its baseline is
 very narrow: one real morning, it had crept 58 → 61 over four days (−1.9 SD, Recovery 50 %) while
 sleeping heart rate was 52 vs a usual 51 (−0.5 SD, Recovery 64 %). Fitbit's value is only the
@@ -45,7 +45,7 @@ is "—".
    e^(1.92 × intensity). It uses all-day heart rate when that covers 18 h of the day (today: at least
    6 h, and 80 % of the day up to the last uploaded sample), and otherwise Fitbit's Active Zone Minutes. Zone minutes
    miss everything below the fat-burn zone, so on a long, moderately active day they read several
-   points low (one real day: 6.5 from zone minutes vs 14.4 from all-day HR before the floor below). fitdash's sync therefore
+   points low (one real day: 6.5 from zone minutes vs 14.4 from all-day HR before the floor below). Oomph's sync therefore
    fetches whole-day heart rate for yesterday and today, at most hourly, and only the samples newer
    than the last fetch (under 1 MB an hour; turn it off with `"full_heart_rate": false` in stats.json). Zone intensities come from **your** Fitbit zone limits,
    and HRmax is the median of your 5 highest daily maxima (a percentile of every sample would
@@ -116,7 +116,7 @@ includes today's strain and 0.9 × the debt balance, including last night.
 A fatigue model per muscle (chest, shoulders, lats, biceps, triceps, abs, quads, hamstrings,
 glutes, calves):
 
-- **From logged sets** (`fitdash lift`): dose per muscle = 70 · √(sets / 8), capped at 100. A hard
+- **From logged sets** (`oomph lift`): dose per muscle = 70 · √(sets / 8), capped at 100. A hard
   set counts 1 for the exercise's primary muscles and ½ for secondary ones.
 - **From a Fitbit session without a log**: dose = 70 · √(minutes/60) · √(strain/8). The split day
   decides the muscles (primary full, secondary ½, minor ¼). Runs and soccer load the legs at 0.3–0.35,

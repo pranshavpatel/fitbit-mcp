@@ -18,7 +18,7 @@ def _model(tmp_path, monkeypatch, **kw):
     fixture_db.create(db, **kw)
     (tmp_path / "coaching").mkdir(exist_ok=True)
     (tmp_path / "coaching" / "stats.json").write_text(json.dumps(fixture_db.CONFIG))
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     store = D.open_store(tmp_path)
     if store is None:
         return D.build_model(None, fixture_db.FIXTURE_DAY, D.load_config(tmp_path), now=NOW)
@@ -124,7 +124,7 @@ def test_steps_only_database_shows_reasons_not_guesses(tmp_path, monkeypatch, wi
 
 def test_cli_json_and_no_color(tmp_path, monkeypatch, capsys):
     fixture_db.create(tmp_path / "fitbit.sqlite3")
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     assert dashboard.main(["--date", "2026-10-08", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["date"] == "2026-10-08"
@@ -318,7 +318,7 @@ class _Calls:
 @pytest.fixture
 def sync_env(tmp_path, monkeypatch):
     fixture_db.create(tmp_path / "fitbit.sqlite3")             # its last sync is days before "now": stale
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     calls = _Calls()
     import subprocess
     monkeypatch.setattr(subprocess, "run", calls)
@@ -374,7 +374,7 @@ def test_extended_views_fit_and_add_boxes(tmp_path, monkeypatch, width, section)
     fixture_db.create(db)
     (tmp_path / "coaching").mkdir(exist_ok=True)
     (tmp_path / "coaching" / "stats.json").write_text(json.dumps(fixture_db.CONFIG))
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     store = D.open_store(tmp_path)
     try:
         m = D.build_model(store, fixture_db.FIXTURE_DAY, D.load_config(tmp_path), days=56, now=NOW)

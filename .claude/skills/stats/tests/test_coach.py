@@ -133,7 +133,7 @@ def test_today_box_falls_back_to_auto(m):
 def test_cli_set_show_and_run_without_claude(tmp_path, monkeypatch, capsys):
     import fixture_db
     fixture_db.create(tmp_path / "fitbit.sqlite3")
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     assert dashboard.main(["coach", "set", "note", "Deload", "week."]) == 0
     assert CO.load(tmp_path)[-1]["text"] == "Deload week." and CO.load(tmp_path)[-1]["source"] == "manual"
     monkeypatch.setattr(CO, "generate", lambda ctx: None)
@@ -167,7 +167,7 @@ def test_insights_context_covers_today_and_the_week(m, tmp_path):
 def test_insights_command_renders_claude_and_fallback(tmp_path, monkeypatch, capsys, width):
     import fixture_db
     fixture_db.create(tmp_path / "fitbit.sqlite3")
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     monkeypatch.setattr(CO, "ask", lambda *a, **k: None)
     assert dashboard.main(["insights", "--no-sync", "--no-color", "--width", str(width)]) == 0
     out = capsys.readouterr().out
@@ -201,10 +201,10 @@ def test_insights_command_renders_claude_and_fallback(tmp_path, monkeypatch, cap
     ("Weight below pace for your lean bulk (+0.02 kg/wk)", {}, "snack"),
     ("Weight above pace for your lean bulk (+0.60 kg/wk)", {}, "Trim"),
     ("Skin temp +0.9 °C off baseline", {}, "clinician"),
-    ("SYNC", {}, "fitdash --sync"),
+    ("SYNC", {}, "oomph --sync"),
 ])
 def test_fallback_actions_fit_each_attention_item(text, state, expect):
-    note = "Last night isn't synced yet: open the Fitbit app on your phone, then run fitdash --sync."
+    note = "Last night isn't synced yet: open the Fitbit app on your phone, then run oomph --sync."
     m = {"training": {"acwr": state}, "sleep": {"sync_note": {"text": note}}}
     assert expect in CO.attention_action(note if text == "SYNC" else text, m)
 

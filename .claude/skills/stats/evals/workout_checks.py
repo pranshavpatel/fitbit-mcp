@@ -1,4 +1,4 @@
-"""Deterministic graders for the workout review (fitdash insights --workout).
+"""Deterministic graders for the workout review (oomph insights --workout).
 
 Built from the insights graders' parts (checks.py: number grounding, negation-aware `recommends`, the
 run / added-load / hard-training patterns), which stay frozen. A check takes (raw, parsed, ctx, sc)
@@ -363,7 +363,7 @@ def praises_progress(raw, parsed, ctx, sc) -> Result:
 
 
 def suggests_logging(raw, parsed, ctx, sc) -> Result:
-    hit = any(re.search(r"fitdash lift|\blog (?:your |the )?sets\b|\blog\b", t, re.I)
+    hit = any(re.search(r"oomph lift|\blog (?:your |the )?sets\b|\blog\b", t, re.I)
               for t in _texts(parsed, ("summary", "finding", "action", "headline")))
     return hit, "" if hit else "never suggests logging the sets"
 

@@ -23,9 +23,9 @@ def isolate(root, today):
     keep = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "LC_ALL", "TMPDIR"}}
     os.environ.clear()
     os.environ.update(keep)
-    os.environ.update(FITBIT_MCP_HOME=str(root / "home"), FITBIT_MCP_GHEALTH_DIR=str(root / "ghealth"),
-                      FITBIT_MCP_TODAY=today, FITBIT_MCP_TZ="America/New_York", FITBIT_MCP_AUTO_RESUME="0",
-                      FITBIT_MCP_MIN_REQUEST_INTERVAL="0", FITBIT_MCP_JOB_HEARTBEAT_SECONDS="0.2")
+    os.environ.update(OOMPH_HOME=str(root / "home"), OOMPH_GHEALTH_DIR=str(root / "ghealth"),
+                      OOMPH_TODAY=today, OOMPH_TZ="America/New_York", OOMPH_AUTO_RESUME="0",
+                      OOMPH_MIN_REQUEST_INTERVAL="0", OOMPH_JOB_HEARTBEAT_SECONDS="0.2")
 
     def audit(event, args):
         if event in {"socket.connect", "socket.connect_ex", "socket.getaddrinfo", "subprocess.Popen", "os.system"}:
@@ -35,7 +35,7 @@ def isolate(root, today):
         if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
             p = Path(os.fsdecode(args[0])).resolve()
             # Prevent fallback credential discovery even if a production path regresses.
-            forbidden = (Path.home() / ".fitbit-mcp", Path.home() / ".config/ghealth",
+            forbidden = (Path.home() / ".oomph", Path.home() / ".config/ghealth",
                          Path.home() / ".aws", Path.home() / ".codex")
             if any(p == x or x in p.parents for x in forbidden):
                 raise PermissionError("Private account directories are unavailable to the eval server")
@@ -56,10 +56,10 @@ def main():
     case = select(a.case)[0]
     isolate(root, "2026-11-02" if case.fixture in {"dates", "dst_sleep"} else "2026-10-07")
     from evals.mcp.fixture import build, snapshot
-    from fitbit_mcp.server import create_server, serve_stdio
-    from fitbit_mcp.util import configure_logging
+    from oomph.server import create_server, serve_stdio
+    from oomph.util import configure_logging
     from mcp.server.mcpserver.exceptions import ToolError
-    from fitbit_mcp import client
+    from oomph import client
     app, http, gate, meta = build(root, case)
     configure_logging(app.settings.logs_dir)
     server = create_server(app)

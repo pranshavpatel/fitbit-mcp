@@ -2,7 +2,7 @@
 
 stdout carries only MCP protocol messages: the SDK's stdio transport serves the wire from a
 private descriptor and points fd 1 at stderr while serving, and all diagnostics use the
-stderr logger. Health data and credentials stay in FITBIT_MCP_HOME on this computer.
+stderr logger. Health data and credentials stay in OOMPH_HOME on this computer.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from pydantic import Field
 
 from . import catalog, queries, summaries
 from .client import ApiClient, ApiError, NetworkError, RateLimitExhausted
-from .config import ConfigError, Settings, load_settings
+from .config import ConfigError, Settings, env, load_settings
 from .importer import Importer
 from .jobs import JobManager
 from .oauth import AuthError, OAuthSession, TokenStore, read_ghealth_credentials, revoke
@@ -124,7 +124,7 @@ def _wrap(fn):
 
 def create_server(app: App | None = None) -> MCPServer:
     app = app or build_app()
-    mcp = MCPServer("fitbit-local", instructions=INSTRUCTIONS, version="0.1.0")
+    mcp = MCPServer("oomph", instructions=INSTRUCTIONS, version="0.1.0")
 
     # ---------------------------------------------------------------- connection
     @mcp.tool(annotations=READ_ONLY)
@@ -611,8 +611,8 @@ def serve_stdio(server: MCPServer) -> None:
 
 def main() -> None:
     settings = load_settings()
-    configure_logging(settings.logs_dir, os.environ.get("FITBIT_MCP_LOG_LEVEL", "INFO"))
-    log.info("fitbit-mcp starting (pid %s); data home %s", os.getpid(), settings.home)
+    configure_logging(settings.logs_dir, env("LOG_LEVEL", "INFO"))
+    log.info("oomph starting (pid %s); data home %s", os.getpid(), settings.home)
     serve_stdio(create_server(build_app(settings)))
 
 

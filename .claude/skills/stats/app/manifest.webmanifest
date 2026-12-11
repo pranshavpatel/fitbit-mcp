@@ -1,6 +1,6 @@
 {
-  "name": "fitdash",
-  "short_name": "fitdash",
+  "name": "Oomph",
+  "short_name": "Oomph",
   "start_url": "./#today",
   "scope": "./",
   "display": "standalone",

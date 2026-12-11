@@ -82,7 +82,7 @@ def test_interactive_set_and_review(tmp_path):
 
 
 def test_cli(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     assert dashboard.main(["priorities", "set", "a", "b", "c"]) == 0
     assert dashboard.main(["p", "done", "1"]) == 0
     assert dashboard.main(["priorities", "some", "9"]) == 2
@@ -134,6 +134,6 @@ def test_journal_section_shows_priority_history(pmodel):
 
 
 def test_dashed_subcommand_works(tmp_path, monkeypatch):
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     assert dashboard.main(["--priorities", "set", "a", "b"]) == 0
     assert [i["text"] for i in next(iter(PR.load(tmp_path).values()))["items"]] == ["a", "b"]

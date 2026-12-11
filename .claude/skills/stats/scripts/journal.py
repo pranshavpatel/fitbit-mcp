@@ -1,15 +1,15 @@
 """The daily journal: a few yes/no habits and an optional note, about one day.
 
-    fitdash journal                        ask each habit (in a terminal), then a note
-    fitdash journal +alcohol -screens +stretch
-    fitdash journal yesterday +late-meal note "slept badly, hot room"
-    fitdash journal 2026-10-07 -alcohol
-    fitdash journal show [day]             what's logged
-    fitdash journal habits                 the habit list and keys
+    oomph journal                        ask each habit (in a terminal), then a note
+    oomph journal +alcohol -screens +stretch
+    oomph journal yesterday +late-meal note "slept badly, hot room"
+    oomph journal 2026-10-07 -alcohol
+    oomph journal show [day]             what's logged
+    oomph journal habits                 the habit list and keys
 
 +key = did it, -key = didn't. Keys match by prefix (+alc is enough). An entry is about the day the
 habit happened; in the morning (before noon) the default day is yesterday, like a WHOOP journal.
-Habits live in ~/.fitbit-mcp/coaching/stats.json ("habits"); entries in ~/.fitbit-mcp/journal.json.
+Habits live in ~/.oomph/coaching/stats.json ("habits"); entries in ~/.oomph/journal.json.
 """
 from __future__ import annotations
 
@@ -180,7 +180,7 @@ def cli(argv: list[str], home: Path, cfg: dict, now: datetime, interactive: bool
             print(_paint(title.upper(), code))
             for h in group:
                 print("  {:<14} {}".format(h["key"], h["label"]))
-        print("edit the list under \"habits\" in ~/.fitbit-mcp/coaching/stats.json")
+        print("edit the list under \"habits\" in ~/.oomph/coaching/stats.json")
         return 0
     show = argv[:1] == ["show"]
     if show:
@@ -212,7 +212,7 @@ def cli(argv: list[str], home: Path, cfg: dict, now: datetime, interactive: bool
         try:
             marks, note = parse(argv, hs)
         except JournalError as exc:
-            print("fitdash journal: {}".format(exc), file=sys.stderr)
+            print("oomph journal: {}".format(exc), file=sys.stderr)
             return 2
     entry["habits"].update(marks)
     if note is not None:

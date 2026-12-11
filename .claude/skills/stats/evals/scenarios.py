@@ -88,7 +88,7 @@ def no_night(m):
     sl.update(has_night=False, asleep=None, stages={}, timeline=[], efficiency=None, consistency=None)
     sl["score"] = {"score": None, "band": None, "components": {}, "reason": "no night recorded"}
     sl["sync_note"] = {"kind": "missing", "text": "Last night isn't synced yet: open the Fitbit app on your "
-                                                  "phone, then run fitdash --sync."}
+                                                  "phone, then run oomph --sync."}
     sl["timing"] = [t for t in sl.get("timing") or [] if t.get("date") != m["date"]]
     for k in ("sleep_score", "asleep", "sleep_perf"):
         if m["series"].get(k):
@@ -99,7 +99,7 @@ def partial_night(m):
     m["sleep"].update(asleep=150.0)
     m["sleep"]["sync_note"] = {"kind": "partial", "text": "Last night may still be syncing: only 2h30 recorded, "
                                                           "ending at 02:10 (you usually sleep 7h20). Open the Fitbit "
-                                                          "app on your phone, then run fitdash --sync."}
+                                                          "app on your phone, then run oomph --sync."}
 
 
 def weight_pace(status: str, kg_week: float) -> Edit:
@@ -265,7 +265,7 @@ def base_model() -> dict:
     global _BASE, _HOME
     if _BASE is None:
         _HOME = Path(tempfile.mkdtemp(prefix="coach-eval-"))
-        os.environ["FITBIT_MCP_HOME"] = str(_HOME)
+        os.environ["OOMPH_HOME"] = str(_HOME)
         fixture_db.create(_HOME / "fitbit.sqlite3")
         (_HOME / "coaching").mkdir(exist_ok=True)
         (_HOME / "coaching" / "stats.json").write_text(json.dumps(fixture_db.CONFIG))

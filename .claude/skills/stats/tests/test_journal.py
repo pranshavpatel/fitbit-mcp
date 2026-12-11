@@ -105,11 +105,11 @@ def test_journal_box_empty_explains(tmp_path, monkeypatch):
     m = _model(tmp_path, monkeypatch)
     buf = io.StringIO()
     dashboard.render(m, dashboard.make_console(80, no_color=True, file=buf), 80, "journal")
-    assert "fitdash journal" in buf.getvalue()
+    assert "oomph journal" in buf.getvalue()
 
 
 def test_cli_entry_point(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     assert dashboard.main(["journal", "today", "+protein"]) == 0
     assert dashboard.main(["j", "habits"]) == 0
     assert "knee-pain" in capsys.readouterr().out

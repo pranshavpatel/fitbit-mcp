@@ -1,4 +1,4 @@
-"""Extended single-section views: `fitdash --section X` shows the normal box, then these.
+"""Extended single-section views: `oomph --section X` shows the normal box, then these.
 
 Each function returns [(title, lines, border color)] panels built only from the model (mostly
 `model["deep"]`), following the same hierarchy as every other box: a headline, a chart, quiet

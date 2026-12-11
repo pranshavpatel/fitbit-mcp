@@ -12,29 +12,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fakes import FakeHTTP, FakeTokenServer  # noqa: E402
 
-from fitbit_mcp import client as client_module  # noqa: E402
-from fitbit_mcp.config import load_settings  # noqa: E402
-from fitbit_mcp.oauth import TokenStore  # noqa: E402
-from fitbit_mcp.server import build_app, create_server  # noqa: E402
+from oomph import client as client_module  # noqa: E402
+from oomph.config import load_settings  # noqa: E402
+from oomph.oauth import TokenStore  # noqa: E402
+from oomph.server import build_app, create_server  # noqa: E402
 
 TODAY = "2026-10-07"
 
 
 @pytest.fixture(autouse=True)
 def _isolate(monkeypatch, tmp_path):
-    monkeypatch.setenv("FITBIT_MCP_TODAY", TODAY)
-    for name in ("FITBIT_CLIENT_ID", "FITBIT_CLIENT_SECRET", "GOOGLE_CLIENT_SECRETS", "FITBIT_MCP_CONFIG",
-                 "CLAUDE_PROJECT_DIR", "FITBIT_MCP_GHEALTH_CREDENTIALS",
-                 "FITBIT_MCP_HISTORY_FLOOR"):
+    monkeypatch.setenv("OOMPH_TODAY", TODAY)
+    for name in ("FITBIT_CLIENT_ID", "FITBIT_CLIENT_SECRET", "GOOGLE_CLIENT_SECRETS", "OOMPH_CONFIG",
+                 "CLAUDE_PROJECT_DIR", "OOMPH_GHEALTH_CREDENTIALS",
+                 "OOMPH_HISTORY_FLOOR"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path / "home"))
     # Never touch a real ~/.config/ghealth during tests; use a synthetic, initially empty one.
-    monkeypatch.setenv("FITBIT_MCP_GHEALTH_DIR", str(tmp_path / "ghealth"))
-    monkeypatch.setenv("FITBIT_MCP_TZ", "UTC")
-    monkeypatch.setenv("FITBIT_MCP_MIN_REQUEST_INTERVAL", "0")
-    monkeypatch.setenv("FITBIT_MCP_JOB_HEARTBEAT_SECONDS", "0.2")
-    monkeypatch.setenv("FITBIT_MCP_JOB_STALE_SECONDS", "1")
-    monkeypatch.setenv("FITBIT_MCP_AUTO_RESUME", "0")
+    monkeypatch.setenv("OOMPH_GHEALTH_DIR", str(tmp_path / "ghealth"))
+    monkeypatch.setenv("OOMPH_TZ", "UTC")
+    monkeypatch.setenv("OOMPH_MIN_REQUEST_INTERVAL", "0")
+    monkeypatch.setenv("OOMPH_JOB_HEARTBEAT_SECONDS", "0.2")
+    monkeypatch.setenv("OOMPH_JOB_STALE_SECONDS", "1")
+    monkeypatch.setenv("OOMPH_AUTO_RESUME", "0")
     client_module._NOT_BEFORE.clear()
     yield
     client_module._NOT_BEFORE.clear()
@@ -89,7 +89,7 @@ def fitbit_tokens(settings, http):
 
 @pytest.fixture
 def google_tokens(settings, http):
-    from fitbit_mcp import catalog
+    from oomph import catalog
     scope = " ".join(catalog.google_scope(s) for s in ("activity_and_fitness", "sleep",
                                                        "health_metrics_and_measurements", "profile", "settings"))
     server = FakeTokenServer(http, "google", scope=scope)

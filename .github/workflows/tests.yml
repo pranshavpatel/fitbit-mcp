@@ -19,7 +19,7 @@ jobs:
         run: |
           uv sync --frozen
           uv run pytest
-      - name: fitdash tests
+      - name: oomph tests
         run: uv run --no-project --with rich --with pytest pytest -p no:cacheprovider .claude/skills/stats/tests
 
   lint:
@@ -32,7 +32,7 @@ jobs:
       - name: mypy (MCP server)
         run: |
           uv sync --frozen
-          uv run --with mypy==1.13.0 mypy src/fitbit_mcp
-      - name: mypy (fitdash scores, logs and coach)
+          uv run --with mypy==1.13.0 mypy src/oomph
+      - name: mypy (oomph scores, logs and coach)
         working-directory: .claude/skills/stats/scripts
-        run: uv run --no-project --with mypy==1.13.0 --with rich mypy --config-file ../../../../pyproject.toml scores.py lifts.py food.py journal.py priorities.py tz.py coach.py
+        run: uv run --no-project --with mypy==1.13.0 --with rich mypy --config-file ../../../../pyproject.toml scores.py lifts.py food.py journal.py priorities.py tz.py coach.py paths.py

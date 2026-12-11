@@ -1,6 +1,6 @@
 # MCP evaluation
 
-`fitbit-local` gives an AI assistant 13 tools over someone's health data: connect an account,
+`oomph` gives an AI assistant 13 tools over someone's health data: connect an account,
 import, sync, query, summarize, export, and delete. The ways that goes wrong are specific: a
 wrong average, "import complete" while the job failed, or deleted data nobody approved. This
 eval measures those directly. A real model drives the real server, and deterministic graders

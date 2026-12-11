@@ -10,11 +10,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 
-from fitbit_mcp import catalog, client
-from fitbit_mcp.config import load_settings
-from fitbit_mcp.oauth import TokenStore
-from fitbit_mcp.parsers.base import Rec
-from fitbit_mcp.server import _start_import, build_app
+from oomph import catalog, client
+from oomph.config import load_settings
+from oomph.oauth import TokenStore
+from oomph.parsers.base import Rec
+from oomph.server import _start_import, build_app
 
 # Shared synthetic provider doubles; no pytest fixtures or private data are loaded.
 from fakes import FakeGoogle, FakeHTTP, FakeResponse, FakeTokenServer

@@ -146,7 +146,7 @@ def test_lifting_box_without_log_explains_how(tmp_path, monkeypatch):
     m = _model(tmp_path, monkeypatch)
     buf = io.StringIO()
     dashboard.render(m, dashboard.make_console(80, no_color=True, file=buf), 80, "lifting")
-    assert "fitdash lift bench 3x8@60" in buf.getvalue()
+    assert "oomph lift bench 3x8@60" in buf.getvalue()
 
 
 def test_insights_model_and_caveat(logged_model):
@@ -189,7 +189,7 @@ def test_brief_compose_empty():
 
 def test_brief_cli_prints_and_notifies(tmp_path, monkeypatch, capsys):
     fixture_db.create(tmp_path / "fitbit.sqlite3")
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     sent = []
     monkeypatch.setattr(B, "notify", lambda t, b: sent.append((t, b)) or True)
     assert dashboard.main(["brief", "--no-sync"]) == 0
@@ -212,7 +212,7 @@ def test_brief_install_writes_launch_agent(tmp_path, monkeypatch, capsys):
 
     import subprocess
     monkeypatch.setattr(subprocess, "run", lambda args, **k: calls.append(args) or R())
-    assert B.install("9:05", tmp_path / ".fitbit-mcp") == 0
+    assert B.install("9:05", tmp_path / ".oomph") == 0
     pl = plistlib.loads(B.plist_path().read_bytes())
     assert pl["StartCalendarInterval"] == {"Hour": 9, "Minute": 5}
     assert pl["ProgramArguments"][-1] == "brief"

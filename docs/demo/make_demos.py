@@ -8,7 +8,7 @@
     uv run --script docs/demo/make_demos.py            # terminal SVGs (phone app: make_app_demos.py)
     uv run --script docs/demo/make_demos.py --refresh-workout   # also ask Claude for a new workout review
 
-Nothing here reads your own ~/.fitbit-mcp: it builds a throwaway data home with the test suite's
+Nothing here reads your own ~/.oomph: it builds a throwaway data home with the test suite's
 synthetic Fitbit history (fixture_db.py), a made-up lift log, journal and coach note, then renders
 each view with the real dashboard code at a fixed "now".
 """
@@ -26,9 +26,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SKILL = REPO / ".claude" / "skills" / "stats"
-HOME = Path(tempfile.mkdtemp(prefix="fitdash-demo-"))
-os.environ["FITBIT_MCP_HOME"] = str(HOME)
-os.environ["FITDASH_TZ"] = "America/New_York"
+HOME = Path(tempfile.mkdtemp(prefix="oomph-demo-"))
+os.environ["OOMPH_HOME"] = str(HOME)
+os.environ["OOMPH_TZ"] = "America/New_York"
 sys.path[:0] = [str(SKILL / "scripts"), str(SKILL / "tests")]
 
 import fixture_db  # noqa: E402
@@ -102,7 +102,7 @@ WORKOUT_REPLY = HERE / "workout_reply.json"
 
 
 def workout_shot(m: dict) -> None:
-    """fitdash insights --workout on the synthetic pull day. The review is a real Claude reply to that
+    """oomph insights --workout on the synthetic pull day. The review is a real Claude reply to that
     session, generated once with --refresh-workout and kept in workout_reply.json, so the picture is
     reproducible without a Claude call."""
     sets = L.load(HOME)
@@ -115,7 +115,7 @@ def workout_shot(m: dict) -> None:
         WORKOUT_REPLY.write_text(json.dumps(got, indent=1) + "\n")
     result = dict(json.loads(WORKOUT_REPLY.read_text()), date=wo["date"], kind=ctx["session"]["kind"],
                   at=NOW.strftime("%Y-%m-%dT%H:%M"), source="claude")
-    svg("workout", 100, lambda con: dashboard.render_workout(result, con, 100), "fitdash insights --workout")
+    svg("workout", 100, lambda con: dashboard.render_workout(result, con, 100), "oomph insights --workout")
 
 
 def model() -> dict:
@@ -138,14 +138,14 @@ def main() -> int:
     make_home()
     m = model()
     shots = [
-        ("dashboard", 160, None, "fitdash"),
-        ("today", 100, "today", "fitdash --section today"),
-        ("freshness", 100, "freshness", "fitdash --section freshness"),
-        ("lifting", 80, "lifting", "fitdash --section lifting"),
-        ("insights", 80, "insights", "fitdash --section insights"),
-        ("journal", 80, "journal", "fitdash --section journal"),
-        ("sleep", 100, "sleep", "fitdash --section sleep"),
-        ("training", 100, "training", "fitdash --section training"),
+        ("dashboard", 160, None, "oomph"),
+        ("today", 100, "today", "oomph --section today"),
+        ("freshness", 100, "freshness", "oomph --section freshness"),
+        ("lifting", 80, "lifting", "oomph --section lifting"),
+        ("insights", 80, "insights", "oomph --section insights"),
+        ("journal", 80, "journal", "oomph --section journal"),
+        ("sleep", 100, "sleep", "oomph --section sleep"),
+        ("training", 100, "training", "oomph --section training"),
     ]
     gallery = {**m, "deep": None}                  # the gallery shows the normal boxes only
     for name, width, section, title in shots:
@@ -159,7 +159,7 @@ def main() -> int:
     workout_shot(m)
     for section in ("sleep", "lifting"):
         svg(section + "_extended", 100, lambda con, s=section: dashboard.render(m56, con, 100, s),
-            "fitdash --section " + section)
+            "oomph --section " + section)
     shutil.rmtree(HOME, ignore_errors=True)
     return 0
 

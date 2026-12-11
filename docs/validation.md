@@ -1,13 +1,13 @@
 # Validation: how far can you trust the numbers?
 
-fitdash's scores imitate WHOOP's scales, but they are its own formulas (see [scores.md](scores.md)).
+Oomph's scores imitate WHOOP's scales, but they are its own formulas (see [scores.md](scores.md)).
 This page records how they were checked: against WHOOP itself where that is possible, and against
 the raw data where it isn't. It is honest about the sample: **one WHOOP user and one Fitbit user**.
 
 ## 1. Recovery vs WHOOP, on identical inputs
 
 **Question.** Given the same overnight HRV, resting HR, sleep performance and respiratory rate, does
-fitdash's Recovery formula land where WHOOP's does?
+Oomph's Recovery formula land where WHOOP's does?
 
 **Method.** A WHOOP user's data export (35 daily cycles) holds both WHOOP's inputs and its Recovery
 score. [`validate_whoop.py`](../.claude/skills/stats/scripts/validate_whoop.py) feeds those inputs
@@ -49,8 +49,8 @@ so the two distributions line up:
 | | Days | p25 | Median | p90 |
 | --- | --- | --- | --- | --- |
 | WHOOP user, WHOOP Day Strain | 33 | 7.4 | 9.6 | 15.0 |
-| Fitbit user, fitdash (no floor) | 56 | | 14.3 | |
-| Fitbit user, fitdash (30 % floor) | 56 | 7.4 | 10.2 | 16.3 |
+| Fitbit user, Oomph (no floor) | 56 | | 14.3 | |
+| Fitbit user, Oomph (30 % floor) | 56 | 7.4 | 10.2 | 16.3 |
 
 This is a calibration of scale, not evidence that any single day matches what WHOOP would say.
 
@@ -65,12 +65,12 @@ records for the day being scored.
   days. On the day checked it had risen exactly 1 bpm a day for four days (58 → 61), and because the
   smoothing makes its baseline very narrow (±1.5 bpm), that drift scored −1.9 SD and pulled Recovery
   to 50 %. Heart rate while actually asleep was 52 vs a usual 51 (−0.5 SD). Across 57 nights the
-  two measures correlate only 0.63. WHOOP measures resting HR during sleep, so fitdash now does too
+  two measures correlate only 0.63. WHOOP measures resting HR during sleep, so Oomph now does too
   (lowest 30-minute average during the main sleep); the same day scores 64 %. The 56-day average
   Recovery didn't move (61 %), so the change fixed individual days without shifting the scale.
 - **Strain.** Active Zone Minutes miss everything below the fat-burn zone. On one long, active day,
   they gave strain 6.5 against 14.4 from all-day heart rate (before the floor in section 2), which
-  is why fitdash syncs whole-day heart rate.
+  is why Oomph syncs whole-day heart rate.
 
 ## 4. Engineering checks
 

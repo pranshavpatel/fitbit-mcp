@@ -825,7 +825,7 @@ def sleep_score(sufficiency: float | None, efficiency: float | None, consistency
 #
 # Each exercise maps to primary muscles (a hard set counts 1 set for them) and secondary muscles
 # (½ set), the usual convention for weekly-volume counting. Names are matched loosely (aliases,
-# plurals, "db"/"bb" prefixes) so `fitdash lift` can stay quick to type.
+# plurals, "db"/"bb" prefixes) so `oomph lift` can stay quick to type.
 
 EXERCISES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "bench press": (("chest",), ("triceps", "shoulders")),

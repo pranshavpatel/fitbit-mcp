@@ -18,9 +18,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from fitbit_mcp.config import load_settings
-from fitbit_mcp.parsers.base import Rec
-from fitbit_mcp.store import Store
+from oomph.config import load_settings
+from oomph.parsers.base import Rec
+from oomph.store import Store
 
 from mcp import Client, StdioServerParameters
 from test_mcp_protocol import server_env
@@ -34,7 +34,7 @@ class Raw:
     """A raw newline-delimited JSON-RPC session with the server subprocess."""
 
     def __init__(self, tmp_path):
-        self.p = subprocess.Popen([sys.executable, "-m", "fitbit_mcp.server"], stdin=subprocess.PIPE,
+        self.p = subprocess.Popen([sys.executable, "-m", "oomph.server"], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=server_env(tmp_path))
         self.send(INIT)
         assert "result" in self.read(1)
@@ -174,7 +174,7 @@ def test_large_history_stays_fast_and_within_the_token_budget(tmp_path):
     assert n > 50_000
 
     async def scenario():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "fitbit_mcp.server"], env=server_env(tmp_path))
+        params = StdioServerParameters(command=sys.executable, args=["-m", "oomph.server"], env=server_env(tmp_path))
         async with Client(params) as client:
             calls = {
                 "list_data_types": {},
@@ -224,7 +224,7 @@ def test_two_server_processes_share_one_home(tmp_path):
     seed_large(tmp_path)
 
     async def one():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "fitbit_mcp.server"], env=server_env(tmp_path))
+        params = StdioServerParameters(command=sys.executable, args=["-m", "oomph.server"], env=server_env(tmp_path))
         async with Client(params) as client:
             out = []
             for _ in range(5):

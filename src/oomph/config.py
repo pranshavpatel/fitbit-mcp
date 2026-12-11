@@ -1,4 +1,4 @@
-"""Local settings. All data and credentials live in FITBIT_MCP_HOME (default ~/.fitbit-mcp),
+"""Local settings. All data and credentials live in OOMPH_HOME (default ~/.oomph),
 outside the project folder, so nothing sensitive can be committed by accident."""
 from __future__ import annotations
 
@@ -11,6 +11,20 @@ from typing import Any
 
 from . import catalog
 from .util import private_dir
+
+LEGACY_HOME = Path("~/.fitbit-mcp")      # the data folder before the project was renamed to Oomph
+
+
+def env(name: str, default: str = "") -> str:
+    """OOMPH_<name>, else the pre-rename FITBIT_MCP_<name>, else the default."""
+    return os.environ.get("OOMPH_" + name) or os.environ.get("FITBIT_MCP_" + name) or default
+
+
+def default_home() -> Path:
+    """~/.oomph, except that an existing pre-rename ~/.fitbit-mcp keeps being used (never moved or
+    copied) until ~/.oomph exists."""
+    new, old = Path("~/.oomph").expanduser(), LEGACY_HOME.expanduser()
+    return old if old.is_dir() and not new.exists() else new
 
 DEFAULT_LIMITS = {
     "takeout_max_total_bytes": 20 * 1024 ** 3,
@@ -73,11 +87,11 @@ class Settings:
 
     # Google: by default reuse the `ghealth` CLI's setup, exactly as health-coach-app does ----
     def ghealth_dir(self) -> Path:
-        raw = os.environ.get("FITBIT_MCP_GHEALTH_DIR") or self.values.get("ghealth_dir") or "~/.config/ghealth"
+        raw = env("GHEALTH_DIR") or self.values.get("ghealth_dir") or "~/.config/ghealth"
         return Path(raw).expanduser()
 
     def ghealth_credentials_path(self) -> Path:
-        raw = os.environ.get("FITBIT_MCP_GHEALTH_CREDENTIALS") or self.values.get("ghealth_credentials")
+        raw = env("GHEALTH_CREDENTIALS") or self.values.get("ghealth_credentials")
         return Path(raw).expanduser() if raw else self.ghealth_dir() / "credentials.json"
 
     def google_client_secrets_path(self) -> Path:
@@ -110,7 +124,7 @@ class Settings:
     def timezone(self):
         """IANA zone for civil-day boundaries (needed for physical-time filters)."""
         from zoneinfo import ZoneInfo
-        candidates = [os.environ.get("FITBIT_MCP_TZ"), self.values.get("timezone")]
+        candidates = [env("TZ"), self.values.get("timezone")]
         toml_path = self.ghealth_dir() / "config.toml"
         if toml_path.exists():
             try:
@@ -132,7 +146,7 @@ class Settings:
         return ZoneInfo("UTC")
 
     def history_floor(self) -> date | None:
-        raw = os.environ.get("FITBIT_MCP_HISTORY_FLOOR") or self.values.get("history_floor")
+        raw = env("HISTORY_FLOOR") or self.values.get("history_floor")
         return date.fromisoformat(raw) if raw else None
 
     def fitbit_shutdown(self) -> date:
@@ -140,7 +154,7 @@ class Settings:
         return date.fromisoformat(override) if override else catalog.FITBIT_SHUTDOWN
 
     def today(self) -> date:
-        override = os.environ.get("FITBIT_MCP_TODAY")  # tests only
+        override = env("TODAY")  # tests only
         return date.fromisoformat(override) if override else date.today()
 
     def inside_project_warning(self) -> str | None:
@@ -148,7 +162,7 @@ class Settings:
         if project:
             try:
                 self.home.resolve().relative_to(Path(project).resolve())
-                return ("FITBIT_MCP_HOME is inside the project folder; make sure it is git-ignored "
+                return ("OOMPH_HOME is inside the project folder; make sure it is git-ignored "
                         "so health data and tokens are never committed.")
             except ValueError:
                 return None
@@ -156,9 +170,9 @@ class Settings:
 
 
 def load_settings(home: str | Path | None = None) -> Settings:
-    raw_home = home or os.environ.get("FITBIT_MCP_HOME") or "~/.fitbit-mcp"
+    raw_home = home or env("HOME") or default_home()
     home_path = private_dir(Path(raw_home).expanduser().resolve())
-    config_path = Path(os.environ.get("FITBIT_MCP_CONFIG") or home_path / "config.json").expanduser()
+    config_path = Path(env("CONFIG") or home_path / "config.json").expanduser()
     values: dict[str, Any] = {}
     if config_path.exists():
         try:

@@ -1,24 +1,24 @@
 """Today's top 3 priorities: set them in the morning, review them in the evening.
 
-    fitdash priorities                         set (morning) or review (evening), asking in the terminal
-    fitdash priorities set "ship the report" "gym: pull day" "call mom"
-    fitdash priorities done 1 | some 2 | missed 3     mark one: done, some progress, not today
-    fitdash priorities reflect "what helped / what got in the way"
-    fitdash priorities show [yesterday|YYYY-MM-DD]
+    oomph priorities                         set (morning) or review (evening), asking in the terminal
+    oomph priorities set "ship the report" "gym: pull day" "call mom"
+    oomph priorities done 1 | some 2 | missed 3     mark one: done, some progress, not today
+    oomph priorities reflect "what helped / what got in the way"
+    oomph priorities show [yesterday|YYYY-MM-DD]
 
-`fitdash` itself asks for them the first time it runs in a terminal in the morning (Enter skips and
+`oomph` itself asks for them the first time it runs in a terminal in the morning (Enter skips and
 it won't ask again that day), and asks for a review in the evening. Set "priorities_prompt": false
-in stats.json, or FITDASH_NO_PROMPT=1, to turn the prompts off. Until 04:00 it's still yesterday.
-Stored in ~/.fitbit-mcp/priorities.json.
+in stats.json, or OOMPH_NO_PROMPT=1, to turn the prompts off. Until 04:00 it's still yesterday.
+Stored in ~/.oomph/priorities.json.
 """
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
+import paths
 
 MAX = 3
 STATUSES = {"done": "done", "some": "partial", "partial": "partial", "progress": "partial",
@@ -117,7 +117,7 @@ def reflect(home: Path, day: date, text: str, now: datetime) -> dict:
 
 
 def flag(home: Path, day: date, key: str) -> None:
-    """Remember that a prompt was skipped today, so fitdash doesn't ask again."""
+    """Remember that a prompt was skipped today, so oomph doesn't ask again."""
     days = load(home)
     e = days.get(day.isoformat()) or {"items": [], "reflection": ""}
     e[key] = True
@@ -220,7 +220,7 @@ def run_prompt(home: Path, now: datetime, kind: str, inp=input, out=sys.stdout) 
 
 
 def prompts_enabled(cfg: dict) -> bool:
-    return cfg.get("priorities_prompt", True) is not False and os.environ.get("FITDASH_NO_PROMPT") != "1"
+    return cfg.get("priorities_prompt", True) is not False and paths.env("NO_PROMPT") != "1"
 
 
 # ---------------------------------------------------------------- CLI
@@ -242,7 +242,7 @@ def cli(argv: list[str], home: Path, now: datetime, interactive: bool) -> int:
             return 0
         if argv and argv[0] in STATUSES:
             if len(argv) != 2 or not argv[1].isdigit():
-                print("usage: fitdash priorities {} <1-3>".format(argv[0]), file=sys.stderr)
+                print("usage: oomph priorities {} <1-3>".format(argv[0]), file=sys.stderr)
                 return 2
             e = mark(home, d, int(argv[1]), STATUSES[argv[0]], now)
             print(describe(e))
@@ -252,7 +252,7 @@ def cli(argv: list[str], home: Path, now: datetime, interactive: bool) -> int:
             print("saved")
             return 0
     except PriorityError as exc:
-        print("fitdash priorities: {}".format(exc), file=sys.stderr)
+        print("oomph priorities: {}".format(exc), file=sys.stderr)
         return 2
     if argv:
         print(__doc__)

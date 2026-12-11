@@ -187,7 +187,7 @@ def test_no_strength_data_shows_a_message_not_numbers(tmp_path):
 # ---------------------------------------------------------------- tag command
 
 def test_tag_writes_the_training_log(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("FITBIT_MCP_HOME", str(tmp_path))
+    monkeypatch.setenv("OOMPH_HOME", str(tmp_path))
     (tmp_path / "coaching").mkdir()
     (tmp_path / "coaching" / "stats.json").write_text(json.dumps({"split": fixture_db.CONFIG["split"]}))
     assert dashboard.main(["tag", "2026-10-05", "back"]) == 0

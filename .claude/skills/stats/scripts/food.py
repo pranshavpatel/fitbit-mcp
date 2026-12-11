@@ -1,12 +1,12 @@
 """A local food log: what you ate, with calories and macros (usually estimates).
 
-    fitdash food add "southwest veggie wrap" 500 p=20 c=69 f=17 [meal=lunch] [at=12:30] [day=yesterday]
-    fitdash food                       today's entries and totals
-    fitdash food show [yesterday|YYYY-MM-DD]
-    fitdash food undo [yesterday|YYYY-MM-DD]       remove the last entry of that day
+    oomph food add "southwest veggie wrap" 500 p=20 c=69 f=17 [meal=lunch] [at=12:30] [day=yesterday]
+    oomph food                       today's entries and totals
+    oomph food show [yesterday|YYYY-MM-DD]
+    oomph food undo [yesterday|YYYY-MM-DD]       remove the last entry of that day
 
 The number after the name is kcal; p, c and f are grams of protein, carbs and fat. Entries are
-stored in ~/.fitbit-mcp/food_log.json and nowhere else (nothing is written to Fitbit or Google).
+stored in ~/.oomph/food_log.json and nowhere else (nothing is written to Fitbit or Google).
 Body & nutrition and the coach use them when Fitbit has no food logged for the day.
 """
 from __future__ import annotations
@@ -65,7 +65,7 @@ def totals(entries: list[dict]) -> dict:
 def parse_add(args: list[str], now: datetime) -> tuple[date, dict]:
     """name kcal [p=] [c=] [f=] [meal=] [at=HH:MM] [day=today|yesterday|YYYY-MM-DD]"""
     if len(args) < 2:
-        raise FoodError('usage: fitdash food add "<what>" <kcal> [p=grams c=grams f=grams] [meal=lunch] [at=12:30]')
+        raise FoodError('usage: oomph food add "<what>" <kcal> [p=grams c=grams f=grams] [meal=lunch] [at=12:30]')
     name, rest = args[0].strip(), args[1:]
     if not name:
         raise FoodError("give the food a name")
@@ -151,7 +151,7 @@ def cli(argv: list[str], home: Path, now: datetime) -> int:
             print("{}:\n{}".format(day.isoformat(), describe(load(home).get(day.isoformat(), []))))
             return 0
     except (FoodError, ValueError) as exc:
-        print("fitdash food: {}".format(exc), file=sys.stderr)
+        print("oomph food: {}".format(exc), file=sys.stderr)
         return 2
     print(__doc__)
     return 2

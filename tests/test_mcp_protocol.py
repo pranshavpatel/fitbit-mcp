@@ -23,8 +23,8 @@ EXPECTED_TOOLS = {"connection_status", "connect_account", "start_import", "sync_
 
 
 def server_env(tmp_path):
-    env = dict(os.environ, FITBIT_MCP_HOME=str(tmp_path / "mcp-home"), FITBIT_MCP_TODAY="2026-10-07",
-               FITBIT_MCP_GHEALTH_DIR=str(tmp_path / "no-ghealth"), FITBIT_MCP_TZ="UTC")
+    env = dict(os.environ, OOMPH_HOME=str(tmp_path / "mcp-home"), OOMPH_TODAY="2026-10-07",
+               OOMPH_GHEALTH_DIR=str(tmp_path / "no-ghealth"), OOMPH_TZ="UTC")
     env.pop("FITBIT_CLIENT_ID", None)
     return env
 
@@ -33,10 +33,10 @@ def test_stdio_initialize_discover_and_call_tools(tmp_path):
     archive = synthetic_takeout(tmp_path)
 
     async def scenario():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "fitbit_mcp.server"],
+        params = StdioServerParameters(command=sys.executable, args=["-m", "oomph.server"],
                                        env=server_env(tmp_path))
         async with Client(params) as client:
-            assert client.server_info.name == "fitbit-local"
+            assert client.server_info.name == "oomph"
             tools = {t.name: t for t in (await client.list_tools()).tools}
             assert set(tools) == EXPECTED_TOOLS
             assert tools["query_data"].annotations.read_only_hint is True
@@ -118,8 +118,8 @@ def test_stdio_initialize_discover_and_call_tools(tmp_path):
 
 WRAPPER = r'''
 import os, sys
-sys.argv = ["fitbit-mcp"]
-from fitbit_mcp import queries, server
+sys.argv = ["oomph"]
+from oomph import queries, server
 original = queries.data_types
 def noisy(store):
     print("STRAY PRINT FROM TOOL")            # must not reach the protocol stream

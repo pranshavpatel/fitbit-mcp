@@ -1,14 +1,14 @@
 """The lift log: what you actually did in the gym, typed in one line.
 
-    fitdash lift bench 3x8@60 row 4x10@50          today
-    fitdash lift yesterday squat 5x5@100 rdl 3x8@80
-    fitdash lift pullups 3x8 dips 3x12              bodyweight: no @
-    fitdash lift ohp 1x5@40 2x8@35                  several set groups for one exercise
-    fitdash lift curls 3x12@25lb                    pounds are converted to kg
-    fitdash lift                                    show today's log
-    fitdash lift undo                               remove today's last entry
+    oomph lift bench 3x8@60 row 4x10@50          today
+    oomph lift yesterday squat 5x5@100 rdl 3x8@80
+    oomph lift pullups 3x8 dips 3x12              bodyweight: no @
+    oomph lift ohp 1x5@40 2x8@35                  several set groups for one exercise
+    oomph lift curls 3x12@25lb                    pounds are converted to kg
+    oomph lift                                    show today's log
+    oomph lift undo                               remove today's last entry
 
-Stored in ~/.fitbit-mcp/lift_log.json and nowhere else. Nothing here touches the Fitbit database
+Stored in ~/.oomph/lift_log.json and nowhere else. Nothing here touches the Fitbit database
 or the network. A set pattern is SETSxREPS, optionally @WEIGHT with kg (default) or lb.
 """
 from __future__ import annotations
@@ -145,7 +145,7 @@ def cli(argv: list[str], home: Path, now: datetime) -> int:
     try:
         new = parse(argv, at)
     except LiftError as exc:
-        print("fitdash lift: {}".format(exc), file=sys.stderr)
+        print("oomph lift: {}".format(exc), file=sys.stderr)
         return 2
     days.setdefault(key, []).extend(new)
     save(home, days)

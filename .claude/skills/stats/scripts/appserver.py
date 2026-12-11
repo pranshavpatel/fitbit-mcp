@@ -1,11 +1,11 @@
-"""The fitdash phone app's server: the app itself, its data as JSON, and logging from the phone.
+"""The oomph phone app's server: the app itself, its data as JSON, and logging from the phone.
 
-    fitdash app [--port 8787]          serve on 127.0.0.1 (reach it from your phone with Tailscale)
+    oomph app [--port 8787]          serve on 127.0.0.1 (reach it from your phone with Tailscale)
 
 Routes
     GET  /                    the app (../app/index.html and its files)
-    GET  /terminal            the terminal-style page (~/.fitbit-mcp/web/index.html), if generated
-    GET  /api/model           the dashboard model (the same numbers as `fitdash --json`), slimmed
+    GET  /terminal            the terminal-style page (~/.oomph/web/index.html), if generated
+    GET  /api/model           the dashboard model (the same numbers as `oomph --json`), slimmed
     GET  /api/log?date=       that day's journal entry and lift log, the habit list, known exercises
     POST /api/journal         {"date", "habits": {key: true|false|null}, "note"}
     POST /api/lift            {"date", "text": "bench 3x8@60 row 4x10@50"} → parsed entries or an error
@@ -16,9 +16,9 @@ Routes
     GET  /api/sync            {"running", "last"}
 
 It listens on 127.0.0.1 only. Writes need `Content-Type: application/json` and an
-`X-Fitdash: 1` header, which a browser can't send cross-site without a CORS preflight that this
+`X-Oomph: 1` header, which a browser can't send cross-site without a CORS preflight that this
 server never approves, so another website open on the phone can't log anything. Everything it
-writes is your own logs in ~/.fitbit-mcp; the Fitbit database is only ever read.
+writes is your own logs in ~/.oomph; the Fitbit database is only ever read.
 """
 from __future__ import annotations
 
@@ -229,7 +229,7 @@ def start_sync(state: State) -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     state: State
-    server_version = "fitdash"
+    server_version = "oomph"
 
     def log_message(self, fmt, *args):            # quiet: one line per request to stderr
         sys.stderr.write("{} {}\n".format(datetime.now().strftime("%H:%M:%S"), fmt % args))
@@ -274,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
             page = self.state.home / "web" / "index.html"
             if page.exists():
                 return self._send(200, page.read_bytes(), "text/html; charset=utf-8")
-            return self._error(404, "the terminal page hasn't been generated (fitdash --html)")
+            return self._error(404, "the terminal page hasn't been generated (oomph --html)")
         if path in ("/", "/index.html"):
             path = "/index.html"
         f = (APP_DIR / path.lstrip("/")).resolve()
@@ -289,8 +289,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if self.headers.get("X-Fitdash") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
-            return self._error(403, "missing X-Fitdash header or JSON content type")
+        if self.headers.get("X-Oomph") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self._error(403, "missing X-Oomph header or JSON content type")
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > MAX_BODY:
@@ -318,13 +318,13 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(home: Path, port: int = 8787, host: str = "127.0.0.1",
                 sync_cmd: list[str] | None = None) -> ThreadingHTTPServer:
-    handler = type("FitdashHandler", (Handler,), {"state": State(home, sync_cmd)})
+    handler = type("OomphHandler", (Handler,), {"state": State(home, sync_cmd)})
     return ThreadingHTTPServer((host, port), handler)
 
 
 def serve(home: Path, port: int, sync_cmd: list[str] | None) -> int:
     srv = make_server(home, port, sync_cmd=sync_cmd)
-    print("fitdash app on http://127.0.0.1:{} (Tailscale: tailscale serve --bg {})".format(port, port), file=sys.stderr)
+    print("oomph app on http://127.0.0.1:{} (Tailscale: tailscale serve --bg {})".format(port, port), file=sys.stderr)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

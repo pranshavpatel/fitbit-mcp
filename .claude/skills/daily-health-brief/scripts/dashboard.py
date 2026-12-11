@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Daily health dashboard for the terminal, read from the local fitbit-mcp database.
+"""Daily health dashboard for the terminal, read from the local oomph database.
 
 Read-only by construction: the SQLite file is opened with mode=ro and only fixed,
 parameterized queries run. Nothing here talks to the network; sync first through the
-fitbit-local MCP tools.
+oomph MCP tools.
 
   python3 dashboard.py                 # color dashboard for today (dark terminal)
   python3 dashboard.py --theme light   # palette stepped for a light terminal
@@ -22,7 +22,9 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-HOME = Path(os.environ.get("FITBIT_MCP_HOME", "~/.fitbit-mcp")).expanduser()
+HOME = Path(os.environ.get("OOMPH_HOME") or os.environ.get("FITBIT_MCP_HOME") or
+            ("~/.fitbit-mcp" if Path("~/.fitbit-mcp").expanduser().is_dir() and not Path("~/.oomph").expanduser().exists()
+             else "~/.oomph")).expanduser()
 WIDTH = 74
 BASELINE_DAYS = 28
 
@@ -47,7 +49,7 @@ SHORT = {"STRENGTH_TRAINING": "Strength", "CARDIO_WORKOUT": "Cardio", "WALKING":
 def connect() -> sqlite3.Connection:
     path = HOME / "fitbit.sqlite3"
     if not path.exists():
-        sys.exit("No local database at {}. Connect and import through the fitbit-local tools first.".format(path))
+        sys.exit("No local database at {}. Connect and import through the oomph tools first.".format(path))
     conn = sqlite3.connect("file:{}?mode=ro".format(path), uri=True)
     conn.row_factory = sqlite3.Row
     return conn

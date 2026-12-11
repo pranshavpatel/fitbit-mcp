@@ -1,11 +1,11 @@
-# The fitbit-local MCP server
+# The Oomph MCP server
 
 A local, read-only [MCP](https://modelcontextprotocol.io) server (stdio, official Python SDK v2) that
 connects your own Fitbit account, imports your history into a local SQLite database, and lets you
 explore it conversationally in Claude Code. Health data and credentials never leave your computer
 except for the read-only requests to Fitbit/Google that you start.
 
-> This guide covers the MCP server on its own. For the whole project (the `fitdash` dashboard,
+> This guide covers the MCP server on its own. For the whole project (the `oomph` dashboard,
 > coach notes, phone page) start at the [README](../README.md).
 
 Evaluation coverage: automated tests exercise server behavior and the real stdio
@@ -49,32 +49,32 @@ uv run pytest              # offline test suite, synthetic data only
 
 ## 3. Configure a provider (credentials stay outside the repo)
 
-All private files live in `~/.fitbit-mcp/` (override with `FITBIT_MCP_HOME`): `config.json`,
+All private files live in `~/.oomph/` (override with `OOMPH_HOME`): `config.json`,
 `client_secret.json`, `credentials/`, the database, raw responses, Takeout extracts, exports, logs.
 
 ```sh
-mkdir -p ~/.fitbit-mcp && chmod 700 ~/.fitbit-mcp
-cp config.example.json ~/.fitbit-mcp/config.json
+mkdir -p ~/.oomph && chmod 700 ~/.oomph
+cp config.example.json ~/.oomph/config.json
 ```
 
 ### Google Health API — reuse a `ghealth` CLI setup (recommended)
 
 If you already use the `ghealth` CLI (as health-coach-app does), there's nothing to configure:
-fitbit-mcp reads the same setup in `~/.config/ghealth/`.
+Oomph reads the same setup in `~/.config/ghealth/`.
 
-* **OAuth client:** `~/.config/ghealth/client_secret.json` (used when `~/.fitbit-mcp/client_secret.json`
+* **OAuth client:** `~/.config/ghealth/client_secret.json` (used when `~/.oomph/client_secret.json`
   does not exist; override with `google_client_secrets` in config.json or `GOOGLE_CLIENT_SECRETS`).
 * **Credentials:** `connect_account` (method `auto` / `ghealth_cli`) copies `~/.config/ghealth/credentials.json`
-  into fitbit-mcp's own token file `~/.fitbit-mcp/credentials/google.json`, then verifies with a read-only
+  into Oomph's own token file `~/.oomph/credentials/google.json`, then verifies with a read-only
   `users/me/identity` call. The CLI's file is only read, never written, so the CLI, health-coach-app and
-  fitbit-mcp can't corrupt each other's state. Google doesn't rotate refresh tokens, so sharing is safe.
+  Oomph can't corrupt each other's state. Google doesn't rotate refresh tokens, so sharing is safe.
 * **Self-healing re-auth:** while the consent screen is in *Testing* mode Google expires refresh tokens
   after 7 days. When a refresh fails, the server retries once with the CLI's current credentials, so after
   `ghealth auth login` (the same weekly chore health-coach-app documents) it recovers by itself.
 * **Day boundaries:** physical-time filters use local midnight converted to UTC, in the zone from
-  `FITBIT_MCP_TZ`, `timezone` in config.json, the CLI's `config.toml` (Python 3.11+), or the Mac's zone.
-* Other overrides: `FITBIT_MCP_GHEALTH_DIR`, `FITBIT_MCP_GHEALTH_CREDENTIALS`, `history_floor`
-  (`FITBIT_MCP_HISTORY_FLOOR`) to never request data before a date.
+  `OOMPH_TZ`, `timezone` in config.json, the CLI's `config.toml` (Python 3.11+), or the Mac's zone.
+* Other overrides: `OOMPH_GHEALTH_DIR`, `OOMPH_GHEALTH_CREDENTIALS`, `history_floor`
+  (`OOMPH_HISTORY_FLOOR`) to never request data before a date.
 
 How data is retrieved (ported from health-coach-app's `registry.py`, `api.py`, `ingest.py`, `backfill.py`):
 
@@ -115,14 +115,14 @@ ovulation tests). Nutrition, ECG and IRN need `nutrition`, `ecg` and `irn` read-
 3. "Import all my history" (or "Import symptoms, moods and reproductive health").
 
 Until a permission is granted, its types are recorded as `scope_not_granted` (never as empty), and
-`connection_status` lists `not_granted` with these steps. The browser grant is stored in fitbit-mcp's own
+`connection_status` lists `not_granted` with these steps. The browser grant is stored in Oomph's own
 token file; health-coach-app and the CLI are unaffected. In Testing mode it also expires after 7 days; if it
 does, the server falls back to the CLI's credentials (with the CLI's smaller permission set) until you
 connect with the browser again.
 
 ### Google Health API — a different approved project
 
-Download a **Desktop app** OAuth client JSON to `~/.fitbit-mcp/client_secret.json` and call
+Download a **Desktop app** OAuth client JSON to `~/.oomph/client_secret.json` and call
 `connect_account` with `method: "browser"` (PKCE, loopback `http://127.0.0.1:<port>/`). Google states it is
 not onboarding new projects, so a new project will most likely not get access.
 
@@ -130,7 +130,7 @@ not onboarding new projects, so a new project will most likely not get access.
 
 1. At <https://dev.fitbit.com/apps> open your app. Prefer a **Personal** app with **Read Only** access.
 2. Set the callback URL to exactly `http://127.0.0.1:8765/callback` (or change `fitbit_redirect_uri`).
-3. Put the client ID in `~/.fitbit-mcp/config.json` → `fitbit_client_id`. A Personal app uses PKCE
+3. Put the client ID in `~/.oomph/config.json` → `fitbit_client_id`. A Personal app uses PKCE
    without a secret; a Server app needs `fitbit_client_secret` (and may lack intraday access).
    You can also use `FITBIT_CLIENT_ID` / `FITBIT_CLIENT_SECRET` environment variables.
 
@@ -145,8 +145,8 @@ Register the project-scoped server (this creates `.mcp.json`, or adds to an exis
 touching other entries; it contains no secrets):
 
 ```sh
-cd fitbit-mcp            # your clone
-claude mcp add-json --scope project fitbit-local '{"type":"stdio","command":"uv","args":["run","--quiet","--frozen","--directory","${CLAUDE_PROJECT_DIR:-.}","fitbit-mcp"],"env":{"FITBIT_MCP_HOME":"${FITBIT_MCP_HOME:-~/.fitbit-mcp}"}}'
+cd oomph            # your clone
+claude mcp add-json --scope project oomph '{"type":"stdio","command":"uv","args":["run","--quiet","--frozen","--directory","${CLAUDE_PROJECT_DIR:-.}","oomph-mcp"],"env":{"OOMPH_HOME":"${OOMPH_HOME:-~/.oomph}"}}'
 ```
 
 The resulting `.mcp.json` entry (you can also paste this into `.mcp.json` by hand):
@@ -154,23 +154,23 @@ The resulting `.mcp.json` entry (you can also paste this into `.mcp.json` by han
 ```json
 {
   "mcpServers": {
-    "fitbit-local": {
+    "oomph": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "--quiet", "--frozen", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "fitbit-mcp"],
-      "env": {"FITBIT_MCP_HOME": "${FITBIT_MCP_HOME:-~/.fitbit-mcp}"}
+      "args": ["run", "--quiet", "--frozen", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "oomph-mcp"],
+      "env": {"OOMPH_HOME": "${OOMPH_HOME:-~/.oomph}"}
     }
   }
 }
 ```
 
-1. Run `claude` in this folder and approve the project server **fitbit-local** when prompted
+1. Run `claude` in this folder and approve the project server **oomph** when prompted
    (reset choices with `claude mcp reset-project-choices`).
 2. Check with `claude mcp list` or `/mcp`; you should see 13 tools.
 3. Leave `disconnect_account` requiring permission each time (don't add it to an allowlist).
 
 If Claude Code can't find `uv` (e.g. launched from an app without your shell PATH), replace `"uv"`
-with its absolute path from `which uv`. Without uv, point `command` at `.venv/bin/fitbit-mcp` created
+with its absolute path from `which uv`. Without uv, point `command` at `.venv/bin/oomph` created
 by any Python ≥3.10 (`python3.12 -m venv .venv && .venv/bin/pip install -e .`).
 
 ## 5. Use it
@@ -201,7 +201,7 @@ Typical first session (say these in Claude Code):
 | `list_data_types` | Metrics with counts, date coverage, units; denied/not-granted/failed categories; unparsed formats. |
 | `query_data` | Filter by category, metric, provider, dates, granularity, value range; cursor pagination (≤500/page). |
 | `summarize_data` | steps, distance, calories_out, sleep, resting_heart_rate, hrv, heart_rate, weight — with definition, coverage, exclusions, trend. |
-| `export_data` | JSON/CSV of filtered records to `~/.fitbit-mcp/exports/` (owner-only file); returns the path. |
+| `export_data` | JSON/CSV of filtered records to `~/.oomph/exports/` (owner-only file); returns the path. |
 | `import_takeout` | Safe extraction + content-based format detection of Takeout/Fitbit exports. |
 | `disconnect_account` | Removes local tokens; optional remote revocation and/or local deletion behind a two-step confirmation token. |
 
@@ -261,12 +261,12 @@ timestamps carry no time zone, so they are stored as `unknown_zone`; CSV files a
 * Remote access is **read-only**: GET requests, plus Google's `dataPoints:dailyRollUp` aggregate query,
   which the API exposes as POST; the client refuses any other POST path, and no create/update/delete
   calls exist. Google scopes requested are `.readonly` only. OAuth uses PKCE (S256), a random `state`, and a callback bound to `127.0.0.1`.
-* Tokens live in `~/.fitbit-mcp/credentials/` with owner-only permissions (not encrypted at rest —
+* Tokens live in `~/.oomph/credentials/` with owner-only permissions (not encrypted at rest —
   use FileVault). Refresh-token rotation is serialized by a thread lock plus an OS file lock and
   re-reads the token file inside the lock, so concurrent jobs/processes never reuse a spent token.
 * Tool results and logs never contain access/refresh tokens, client secrets, authorization codes or
   full raw responses; log messages pass through a redaction filter. Diagnostics go to stderr and
-  `~/.fitbit-mcp/logs/`; stdout carries only MCP messages (tested with deliberate stray output).
+  `~/.oomph/logs/`; stdout carries only MCP messages (tested with deliberate stray output).
 * Takeout extraction rejects absolute paths, `..`, drive letters, NUL bytes, symlinks/hard links and
   devices, and enforces per-file, total-size, file-count and compression-ratio limits (configurable).
 * Revocation and local deletion require a single-use, argument-bound confirmation token that Claude
@@ -293,11 +293,11 @@ offline.
 
 ### Several servers, one database
 
-Claude Code and the Claude desktop app each start their own `fitbit-mcp` process, and a client may
-start two at once; all of them share `~/.fitbit-mcp`. Every job records the process that owns it and a
+Claude Code and the Claude desktop app each start their own `oomph` process, and a client may
+start two at once; all of them share `~/.oomph`. Every job records the process that owns it and a
 heartbeat refreshed by that process's live worker (every 15 s). If the owner stops (app quit, crash,
 restart), any other running server, or the next one to start, notices within about 90 s, marks the job
-interrupted and resumes it there, skipping completed requests (`FITBIT_MCP_AUTO_RESUME=0` turns the
+interrupted and resumes it there, skipping completed requests (`OOMPH_AUTO_RESUME=0` turns the
 automatic resume off). Starting a server never disturbs a job another live server is running, two
 processes never run the same job, and `cancel_job` works whichever process receives it.
 
@@ -310,7 +310,7 @@ processes never run the same job, and `cancel_job` works whichever process recei
 * Google Testing-mode refresh tokens expire after 7 days → run `ghealth auth login`; the next request
   self-heals (or call `connect_account` again).
 * Server not starting in Claude Code: run `uv sync`, then `claude --debug` or check
-  `~/.fitbit-mcp/logs/server.log`.
+  `~/.oomph/logs/server.log`.
 
 ## Reuse of the original exporter
 

@@ -1,7 +1,7 @@
 [project]
-name = "fitbit-mcp"
+name = "oomph"
 version = "0.1.0"
-description = "Local, read-only MCP server for importing and exploring your own Fitbit / Google Health data"
+description = "Oomph: your Fitbit / Google Health data on your own machine, a read-only MCP server and a daily fitness dashboard"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -10,7 +10,8 @@ dependencies = [
 ]
 
 [project.scripts]
-fitbit-mcp = "fitbit_mcp.server:main"
+oomph-mcp = "oomph.server:main"
+fitbit-mcp = "oomph.server:main"   # old name, kept so existing MCP configs keep working
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -20,7 +21,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fitbit_mcp"]
+packages = ["src/oomph"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

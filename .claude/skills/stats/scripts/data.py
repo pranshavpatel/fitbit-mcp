@@ -1,7 +1,7 @@
 """Read-only data access and model building for the stats dashboard.
 
-Same access pattern as the daily-health-brief skill: the SQLite file in $FITBIT_MCP_HOME
-(~/.fitbit-mcp) is opened with mode=ro and only fixed, parameterized queries run. Nothing is
+Same access pattern as the daily-health-brief skill: the SQLite file in $OOMPH_HOME
+(~/.oomph) is opened with mode=ro and only fixed, parameterized queries run. Nothing is
 written to the database and nothing leaves the machine; the only writes are two rebuildable caches
 of per-day results under cache/ (all_day_trimp.json, sleeping_rhr.json). Dates and clock times are in the local timezone (tz.py).
 
@@ -11,7 +11,6 @@ see exactly the same numbers.
 from __future__ import annotations
 
 import json
-import os
 import re
 import sqlite3
 import statistics
@@ -28,6 +27,7 @@ import food as F
 import lifts as L
 import priorities as PR
 import scores as S
+import paths
 
 NY = local_zone()      # the display timezone (tz.py); named NY for history
 BASELINE_DAYS = 28
@@ -46,8 +46,8 @@ DEFAULT_CONFIG = {
     "impact_types": ["RUNNING", "TRAIL_RUN", "SOCCER", "TREADMILL_RUNNING"],
     "experiment": None,            # {"name", "start", "nights", "lights_out"}
     "full_heart_rate": True,       # sync whole-day heart rate (yesterday + today, hourly) so Strain sees all of it
-    "insights_model": None,        # Claude model for fitdash insights: None = coach.INSIGHTS_MODEL, "default" = the CLI's
-    "workout_model": None,         # Claude model for fitdash insights --workout: None = coach.WORKOUT_MODEL
+    "insights_model": None,        # Claude model for oomph insights: None = coach.INSIGHTS_MODEL, "default" = the CLI's
+    "workout_model": None,         # Claude model for oomph insights --workout: None = coach.WORKOUT_MODEL
 }
 
 TYPE_LABEL = {"STRENGTH_TRAINING": "Strength", "CARDIO_WORKOUT": "Cardio", "WALKING": "Walk", "RUNNING": "Run",
@@ -58,7 +58,7 @@ STAGE_KEYS = {"DEEP": "deep", "LIGHT": "light", "REM": "rem", "AWAKE": "awake"}
 
 
 def data_home() -> Path:
-    return Path(os.environ.get("FITBIT_MCP_HOME", "~/.fitbit-mcp")).expanduser()
+    return paths.data_home()
 
 
 def training_log_path(home: Path | None = None) -> Path:
@@ -66,7 +66,7 @@ def training_log_path(home: Path | None = None) -> Path:
 
 
 def load_training_log(home: Path | None = None) -> dict[str, str]:
-    """Date → split day the user tagged (`fitdash tag`). Missing or unreadable file → empty."""
+    """Date → split day the user tagged (`oomph tag`). Missing or unreadable file → empty."""
     try:
         data = json.loads(training_log_path(home).read_text())
     except (OSError, ValueError):
@@ -858,7 +858,7 @@ def build_model(store: Store | None, day: date, cfg: dict, days: int = 28, perio
         weekly[iso(xd - timedelta(days=xd.weekday()))].append(kg)
     cal_in = store.interval_sum("nutrition", "calories_in", lo, d)
     macros = {m: store.interval_sum("nutrition", m, d, d).get(d) for m in ("protein", "carbohydrate", "fat")}
-    # the local food log (fitdash food) fills days Fitbit has no food for
+    # the local food log (oomph food) fills days Fitbit has no food for
     food_log = cfg.get("food_log") or {}
     food_source = "fitbit" if d in cal_in else None
     for x, entries in food_log.items():
@@ -930,7 +930,7 @@ def build_model(store: Store | None, day: date, cfg: dict, days: int = 28, perio
 def _deep(store, day: date, hist: int, nights: dict, need: dict, perf: dict, sscore: dict, sleep_scores: dict,
           asleep: dict, rec: dict, strain_by_day: dict, steps: dict, azm: dict, workouts: list[dict], low_wear: set,
           lift_sets: dict, journal: dict, habit_list: list[dict]) -> dict:
-    """Longer history for the single-section views (`fitdash --section X`): per-night sleep detail,
+    """Longer history for the single-section views (`oomph --section X`): per-night sleep detail,
     per-day load, 8 weeks of workouts, a 7 × 24 activity grid, 6 weeks of lifting volume and 30 days
     of habits. Plain lists, so `--json` and the phone app get them too."""
     days_ = span(day, hist)
@@ -1024,7 +1024,7 @@ def _label_lifts(workouts: list[dict], cfg: dict) -> None:
 def _muscles(workouts: list[dict], now: datetime, day: date, recovery_score: float | None,
              lift_sets: dict[str, list[dict]] | None = None) -> dict:
     """Freshness per muscle from the fatigue model (scores.muscle_freshness). On days with logged
-    sets (`fitdash lift`) the real sets decide which muscles were hit and how hard; otherwise the
+    sets (`oomph lift`) the real sets decide which muscles were hit and how hard; otherwise the
     split day and the session's minutes and strain do."""
     lift_sets = lift_sets or {}
     ref = now if day == now.date() else datetime.combine(day, datetime.max.time(), NY)
@@ -1308,7 +1308,7 @@ def _split_next(cfg: dict, workouts: list[dict]) -> dict:
         return {"next": None, "queue": [], "reason": "no split configured"}
     if not anchor.get("date") or anchor.get("day") not in split:
         return {"next": None, "queue": split,
-                "reason": "set split_anchor in ~/.fitbit-mcp/coaching/stats.json (data can't tell muscle groups)"}
+                "reason": "set split_anchor in ~/.oomph/coaching/stats.json (data can't tell muscle groups)"}
     done_after = [w for w in workouts if w["type"] == "STRENGTH_TRAINING" and w["date"] > anchor["date"]]
     # the day after the latest session with a known split day (tagged, named by its logged sets, or
     # following the rotation); a tag or a set log that breaks the rotation moves the queue with it
@@ -1472,7 +1472,7 @@ def _night_sync_note(nights: dict, asleep: dict, day: date, now: datetime, today
     if not main_:
         if now.hour < 14:
             return {"kind": "missing", "text": "Last night isn't synced yet: open the Fitbit app on your phone, "
-                                               "then run fitdash --sync."}
+                                               "then run oomph --sync."}
         return None
     past = [asleep[x] for x in span(day - timedelta(days=1), BASELINE_DAYS) if asleep.get(x)]
     ends = [mins_of_day((nights[x]["main"] or {}).get("end")) for x in span(day - timedelta(days=1), 14)
@@ -1484,7 +1484,7 @@ def _night_sync_note(nights: dict, asleep: dict, day: date, now: datetime, today
     end = mins_of_day(main_["end"])
     if main_["minutes_asleep"] < INCOMPLETE_SHARE * usual and end is not None and end < usual_end - EARLY_END_MIN:
         return {"kind": "partial", "text": "Last night may still be syncing: only {} recorded, ending at {} (you usually sleep {}). "
-                "Open the Fitbit app on your phone, then run fitdash --sync. If you really slept this little, ignore this."
+                "Open the Fitbit app on your phone, then run oomph --sync. If you really slept this little, ignore this."
                 .format(_hm(main_["minutes_asleep"]), "{}:{:02d}".format(int(end) // 60, int(end) % 60), _hm(usual))}
     return None
 

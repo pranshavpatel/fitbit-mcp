@@ -1,15 +1,15 @@
 """The morning brief: sync, then one macOS notification with today's call.
 
-    fitdash brief                 sync, then notify (and print the same text)
-    fitdash brief --print         sync and print only, no notification
-    fitdash brief --install       run it every morning (default: 30 min after your wake anchor)
-    fitdash brief --install 09:00
-    fitdash brief --uninstall
-    fitdash brief --status
+    oomph brief                 sync, then notify (and print the same text)
+    oomph brief --print         sync and print only, no notification
+    oomph brief --install       run it every morning (default: 30 min after your wake anchor)
+    oomph brief --install 09:00
+    oomph brief --uninstall
+    oomph brief --status
 
-Scheduling uses a per-user launchd agent (~/Library/LaunchAgents/com.fitdash.brief.plist): it runs
+Scheduling uses a per-user launchd agent (~/Library/LaunchAgents/com.oomph.brief.plist): it runs
 on this Mac only, and a Mac that was asleep at that time runs it when it wakes. Output is appended
-to ~/.fitbit-mcp/brief.log. The sync is the usual read-only Google sync; nothing else goes out.
+to ~/.oomph/brief.log. The sync is the usual read-only Google sync; nothing else goes out.
 """
 from __future__ import annotations
 
@@ -22,8 +22,9 @@ from datetime import datetime
 from pathlib import Path
 
 import data as D
+import paths
 
-LABEL = "com.fitdash.brief"
+LABEL = "com.oomph.brief"
 
 
 def plist_path() -> Path:
@@ -40,7 +41,7 @@ def _clock(minutes: float | None) -> str:
 def compose(m: dict) -> tuple[str, str]:
     """(title, body) for the notification. Short: macOS shows about two lines of the body."""
     if not m.get("has_data"):
-        return "fitdash", "No data yet: {}".format(m.get("empty_reason", "empty"))
+        return "oomph", "No data yet: {}".format(m.get("empty_reason", "empty"))
     rec = m["recovery"]
     sc = ((m.get("sleep") or {}).get("score") or {}).get("score")
     title_parts = []
@@ -73,10 +74,10 @@ def compose(m: dict) -> tuple[str, str]:
     if lf.get("has_log") and lf.get("under"):
         body.append("Low sets: {}.".format(", ".join(lf["under"][:3])))
     if not ((m.get("priorities") or {}).get("today") or {}).get("items"):
-        body.append("Set today's top 3: fitdash priorities.")
+        body.append("Set today's top 3: oomph priorities.")
     j = m.get("journal") or {}
     if j.get("has_log") and not j.get("yesterday_logged") and not j.get("today_logged"):
-        body.append("Journal yesterday: fitdash journal.")
+        body.append("Journal yesterday: oomph journal.")
     stale = _stale_hours(m.get("last_sync"))
     if stale is not None and stale > 6:
         title_parts.append("data {:.0f}h old".format(stale))
@@ -113,8 +114,8 @@ def default_time(cfg: dict) -> str:
 
 
 def launcher() -> list[str]:
-    """How launchd should start `fitdash brief`: the fitdash wrapper if installed, else this script via uv."""
-    wrapper = shutil.which("fitdash") or str(Path.home() / ".local" / "bin" / "fitdash")
+    """How launchd should start `oomph brief`: the oomph wrapper if installed, else this script via uv."""
+    wrapper = shutil.which("oomph") or str(Path.home() / ".local" / "bin" / "oomph")
     if Path(wrapper).exists():
         return [wrapper, "brief"]
     uv = shutil.which("uv") or "uv"
@@ -145,6 +146,7 @@ def install(at: str, home: Path) -> int:
     p = plist_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     domain = "gui/{}".format(os.getuid())
+    paths.retire_legacy_agent(LABEL)
     subprocess.run(["launchctl", "bootout", domain + "/" + LABEL], capture_output=True)
     with open(p, "wb") as f:
         plistlib.dump(plist, f)
@@ -153,12 +155,13 @@ def install(at: str, home: Path) -> int:
         print("launchctl bootstrap failed: {}".format(r.stderr.strip()), file=sys.stderr)
         return 1
     print("morning brief scheduled daily at {:02d}:{:02d} ({})".format(hh, mm, p))
-    print("  log: {} · remove with: fitdash brief --uninstall".format(log))
+    print("  log: {} · remove with: oomph brief --uninstall".format(log))
     return 0
 
 
 def uninstall() -> int:
     p = plist_path()
+    paths.retire_legacy_agent(LABEL)
     subprocess.run(["launchctl", "bootout", "gui/{}/{}".format(os.getuid(), LABEL)], capture_output=True)
     if p.exists():
         p.unlink()
@@ -171,7 +174,7 @@ def uninstall() -> int:
 def status() -> int:
     p = plist_path()
     if not p.exists():
-        print("not scheduled (fitdash brief --install to set it up)")
+        print("not scheduled (oomph brief --install to set it up)")
         return 0
     with open(p, "rb") as f:
         pl = plistlib.load(f)
